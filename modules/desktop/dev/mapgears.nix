@@ -29,6 +29,25 @@ in
 {
   services.flatpak.enable = true; #Slack
 
+  # Work identity (personal email stays the default) for repos under ~/Programming/MapGears,
+  # or anywhere whose remote is a MapGears Phabricator (proj, proj2, ...; ssh or https).
+  # A list is rendered after the attrset config in modules/default.nix, so these includeIf
+  # sections come after [user] and override it.
+  programs.git.config =
+    let
+      workIdentity = toString (pkgs.writeText "mapgears.gitconfig" ''
+        [user]
+        	email = mattys.gervais@mapgears.com
+      '');
+      conditions = [
+        "gitdir:~/Programming/MapGears/"
+        "hasconfig:remote.*.url:ssh://git@proj*.mapgears.com/**"
+        "hasconfig:remote.*.url:git@proj*.mapgears.com:*/**" # scp-style: `**` alone stops at `/`
+        "hasconfig:remote.*.url:https://proj*.mapgears.com/**"
+      ];
+    in
+    [ { includeIf = lib.genAttrs conditions (_: { path = workIdentity; }); } ];
+
   environment.variables.TELEPORT_USER = "mgervais";
   environment.variables.TELEPORT_LOGIN = "mgervais";
   environment.variables.TELEPORT_PROXY = "tsh1.mapgears.com";
