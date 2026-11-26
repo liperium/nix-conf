@@ -94,8 +94,7 @@ in
       unstable.arcanist
       unstable.devenv
       teleport
-      (callPackage ./arc-checkout.nix { arcanist = unstable.arcanist; })
-      (callPackage ./phab-queue.nix { arcanist = unstable.arcanist; })
+      jq # arc-checkout / phab-queue (agent-skills phabricator plugin) need it on PATH
 
       inputs.evbuildnix.packages.${pkgs.stdenv.hostPlatform.system}.default
 
