@@ -55,7 +55,11 @@
     # Mapgears (private, desktop app, not a flake itself)
     evbuildnix.url = "git+ssh://git@proj.mapgears.com/source/evbuildnix.git";
     khronos-go = {
-      url = "git+ssh://git@proj.mapgears.com/diffusion/KHRONOSGO/khoronos-go.git";
+      # TESTING the native-window build from the local, uncommitted checkout
+      # (path:, not git+file:, so untracked files come along). Run
+      # `nix flake update khronos-go` after changing the checkout. Restore:
+      #url = "git+ssh://git@proj.mapgears.com/diffusion/KHRONOSGO/khoronos-go.git";
+      url = "path:/home/liperium/Programming/MapGears/khronos-go-client";
       flake = false;
     };
   };
