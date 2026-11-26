@@ -56,9 +56,16 @@ in
     owner = "liperium";
   };
 
+  sops.secrets."clickup-api-token" = {
+    sopsFile = ../../secrets/clickup;
+    format = "binary";
+    owner = "liperium";
+  };
+
   programs.fish.interactiveShellInit = ''
     # Read at shell start: sops secrets only exist at runtime, not in the Nix store.
     test -r ${config.sops.secrets."jenkins-api".path}; and set -gx JENKINS_API (string trim < ${config.sops.secrets."jenkins-api".path})
+    test -r ${config.sops.secrets."clickup-api-token".path}; and set -gx CLICKUP_API_TOKEN (string trim < ${config.sops.secrets."clickup-api-token".path})
 
     function tshssh
       set -l nodes (command tsh --proxy=tsh1.mapgears.com ls --format=names)
