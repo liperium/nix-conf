@@ -36,7 +36,7 @@ let
   mapgearsMarketplace = {
     source = { source = "directory"; path = "${config.home.homeDirectory}/Programming/MapGears/agent-skills"; };
   };
-  mapgearsPlugins = { "phabricator@mapgears" = true; "clickup@mapgears" = true; };
+  mapgearsPlugins = { "phabricator@mapgears" = true; "clickup@mapgears" = true; "security@mapgears" = true; };
   staticClaudeMd = pkgs.writeText "claude-md-header" ''
     # User-level Claude Instructions
 
