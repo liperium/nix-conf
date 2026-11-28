@@ -16,9 +16,10 @@
   # Backend (docker) is set globally by the invoice-ninja module; inherit it.
   virtualisation.oci-containers = {
     containers.homeassistant = {
-      image = "ghcr.io/home-assistant/home-assistant:stable";
+      # Pinned version: bump this tag and rebuild to upgrade (rebuild recreates the container).
+      # Releases: https://github.com/home-assistant/core/releases
+      image = "ghcr.io/home-assistant/home-assistant:2026.11.3";
       autoStart = true;
-      # Note: the image is not updated on rebuilds unless the tag/version changes.
       volumes = [
         "home-assistant:/config"
         # Google Assistant service account (managed by sops), read-only.
