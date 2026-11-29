@@ -59,7 +59,7 @@ in
       group = "Media";
       order = 71;
       subtitle = "Downloads into Stash";
-      icon = "youtube";
+      icon = "metube";
     };
     monitor.enable = false;
   };
