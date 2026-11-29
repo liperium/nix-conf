@@ -11,6 +11,17 @@
     variant = "alt-intl";
   };
   nixpkgs.config.permittedInsecurePackages = [ "electron-27.3.11" "electron-39.8.10" ];
+
+  # SSH: the shared user key (~/.ssh/id_ed25519) lives only on the desktops, passphrase-protected,
+  # held by GNOME Keyring's gcr-ssh-agent. Shuttle never stores it: hop there with agent forwarding.
+  programs.ssh.extraConfig = ''
+    Host shuttle shuttle-n150
+      HostName 192.168.1.10
+      ForwardAgent yes
+
+    Host *
+      AddKeysToAgent yes
+  '';
   boot.kernelPackages = pkgs.linuxPackages_zen;
 
   # Quiet graphical boot; hosts set boot.loader.timeout.
