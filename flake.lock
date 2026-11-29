@@ -69,15 +69,15 @@
       "locked": {
         "lastModified": 1777473306,
         "narHash": "sha256-8FFvCeMK4P80c0pw1Ca+tF7y2TexqJ5oPe2piY4HwZU=",
-        "ref": "refs/heads/main",
+        "owner": "liperium",
+        "repo": "construct3-hoster",
         "rev": "9f91efb43370e97bcdeba26494c303faab1f2337",
-        "revCount": 12,
-        "type": "git",
-        "url": "ssh://git@github.com/liperium/construct3-hoster"
+        "type": "github"
       },
       "original": {
-        "type": "git",
-        "url": "ssh://git@github.com/liperium/construct3-hoster"
+        "owner": "liperium",
+        "repo": "construct3-hoster",
+        "type": "github"
       }
     },
     "evbuildnix": {
@@ -235,15 +235,15 @@
       "locked": {
         "lastModified": 1778079666,
         "narHash": "sha256-HbHaOjEqEDA8trxbwqaUNfEtbhCFLNDQZ9nq7/dWMnQ=",
-        "ref": "refs/heads/main",
+        "owner": "liperium",
+        "repo": "ml-production-website",
         "rev": "977522c51613df77fecaa8a4d7b5def9b6f77e4a",
-        "revCount": 14,
-        "type": "git",
-        "url": "ssh://git@github.com/liperium/ml-production-website"
+        "type": "github"
       },
       "original": {
-        "type": "git",
-        "url": "ssh://git@github.com/liperium/ml-production-website"
+        "owner": "liperium",
+        "repo": "ml-production-website",
+        "type": "github"
       }
     },
     "mtg-card-scraper": {
@@ -256,15 +256,15 @@
       "locked": {
         "lastModified": 1784437297,
         "narHash": "sha256-eYgl+piQJ9GNvc9spqMxYuZvhAy0doDJYNn2rNXyiGw=",
-        "ref": "refs/heads/master",
+        "owner": "liperium",
+        "repo": "mtg-card-scraper",
         "rev": "83094ab2e245e6173f97d7ae230a95ae6d16bd0c",
-        "revCount": 23,
-        "type": "git",
-        "url": "ssh://git@github.com/liperium/mtg-card-scraper"
+        "type": "github"
       },
       "original": {
-        "type": "git",
-        "url": "ssh://git@github.com/liperium/mtg-card-scraper"
+        "owner": "liperium",
+        "repo": "mtg-card-scraper",
+        "type": "github"
       }
     },
     "mtg-deck-tool": {
@@ -277,15 +277,15 @@
       "locked": {
         "lastModified": 1790637515,
         "narHash": "sha256-/LO7ISpWOd0c23/umhWovZPatYVnTgXdf0XVQwEdFkk=",
-        "ref": "refs/heads/main",
+        "owner": "liperium",
+        "repo": "mtg-deck-tool",
         "rev": "75cb9c5f9115709e3a24a8d30b563bee8328389c",
-        "revCount": 32,
-        "type": "git",
-        "url": "ssh://git@github.com/liperium/mtg-deck-tool"
+        "type": "github"
       },
       "original": {
-        "type": "git",
-        "url": "ssh://git@github.com/liperium/mtg-deck-tool"
+        "owner": "liperium",
+        "repo": "mtg-deck-tool",
+        "type": "github"
       }
     },
     "nixos-hardware": {

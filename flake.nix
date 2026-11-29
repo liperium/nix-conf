@@ -36,19 +36,19 @@
     # Server stuff
     vpn-confinement.url = "github:Maroka-chan/VPN-Confinement";
     mtg-card-scraper = {
-      url = "git+ssh://git@github.com/liperium/mtg-card-scraper";
+      url = "github:liperium/mtg-card-scraper";
       inputs.nixpkgs.follows = "nixpkgs-server";
     };
     ml-production-website = {
-      url = "git+ssh://git@github.com/liperium/ml-production-website";
+      url = "github:liperium/ml-production-website";
       inputs.nixpkgs.follows = "nixpkgs-server";
     };
     construct3-hoster = {
-      url = "git+ssh://git@github.com/liperium/construct3-hoster";
+      url = "github:liperium/construct3-hoster";
       inputs.nixpkgs.follows = "nixpkgs-server";
     };
     mtg-deck-tool = {
-      url = "git+ssh://git@github.com/liperium/mtg-deck-tool";
+      url = "github:liperium/mtg-deck-tool";
       inputs.nixpkgs.follows = "nixpkgs-server";
     };
     vscode-server.url = "github:nix-community/nixos-vscode-server";
