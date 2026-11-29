@@ -5,7 +5,23 @@
 , ...
 }:
 
+let
+  # Personal sops age key, fetched from Bitwarden on demand (secure note "AGE KEY") so it never
+  # sits on disk. rbw asks for the master password via pinentry when its vault is locked.
+  sopsAgeKey = pkgs.writeShellApplication {
+    name = "sops-age-key";
+    runtimeInputs = [ pkgs.rbw pkgs.gnugrep ];
+    text = ''
+      rbw get --full "AGE KEY" | grep -m1 -E '^AGE-SECRET-KEY-1[0-9A-Z]+$'
+    '';
+  };
+in
 {
+  # sops editing: no keys.txt on disk, sops runs this to get the key. One-time per desktop:
+  #   rbw config set email <me>; rbw config set pinentry pinentry-gnome3; rbw login
+  # (rbw, pinentry-gnome3 and sops-age-key are in environment.systemPackages below)
+  environment.variables.SOPS_AGE_KEY_CMD = "sops-age-key";
+
   services.xserver.xkb = {
     layout = "us";
     variant = "alt-intl";
@@ -65,6 +81,9 @@
   };
   environment.systemPackages = [
     (pkgs.callPackage ./tolaria.nix { })
+    pkgs.rbw
+    pkgs.pinentry-gnome3
+    sopsAgeKey
   ];
   #Fonts
   fonts = {

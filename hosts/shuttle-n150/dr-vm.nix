@@ -1,9 +1,12 @@
 # Disaster-recovery test VM: the shuttle's own config, made safe to boot next to
 # the real one. Only used by `config.system.build.vm`; never affects the host.
 #
+#   Run from a desktop (needs the personal age key, from Bitwarden via sops-age-key):
+#   install -d -m700 /run/user/1000/dr-vm-age; sops-age-key > /run/user/1000/dr-vm-age/keys.txt
 #   nix build .#nixosConfigurations.shuttle-n150.config.system.build.vm -o /tmp/dr-vm
 #   NIX_DISK_IMAGE=~/dr-vm/disk.qcow2 /tmp/dr-vm/bin/run-shuttle-n150-vm
 #   ssh -p 2222 root@localhost
+#   rm -r /run/user/1000/dr-vm-age   # when done (tmpfs: also gone on logout/reboot)
 #
 # Safety: no LAN access (heat pump, UniFi APs, ...), no outgoing mail, no
 # WireGuard/DDNS/ACME/VPN/torrents, no off-site backup job (it would write to
@@ -45,10 +48,10 @@ in
     graphics = false;
     forwardPorts = [{ from = "host"; host.port = 2222; guest.port = 22; }];
     # The VM has its own SSH host key, which isn't a sops recipient, so it decrypts with the
-    # personal age key shared from the machine running it. Run the VM from a desktop: shuttle
-    # itself no longer has the personal key.
+    # personal age key shared from the desktop running it. The key is written to a tmpfs dir
+    # just for the run (see the usage above), never to ~/.config/sops/age.
     sharedDirectories.agekey = {
-      source = "/home/liperium/.config/sops/age";
+      source = "/run/user/1000/dr-vm-age";
       target = "/home/liperium/.config/sops/age";
     };
   };

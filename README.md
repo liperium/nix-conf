@@ -112,7 +112,7 @@ The shuttle runs [Attic](https://github.com/zhaofengli/attic) at `cache.mur.matt
 - **Retention**: a weekly job (Sunday 05:00) prunes to 7 daily, 4 weekly and 6 monthly snapshots, then checks the repository.
 - **What isn't backed up**: anything declared in this repo (AdGuard, Uptime Kuma's monitors, the Nix cache), and regenerable bulk (thumbnails, transcodes, logs).
 - **Restore**: `restic-restore-offsite` restores the latest snapshot onto a machine and re-owns everything by user name. The runbook is `hosts/shuttle-n150/services/backup/RESTORE.md`.
-- **Test it**: `hosts/shuttle-n150/dr-vm.nix` builds a VM from the shuttle's own config, made safe to boot next to the real one (no LAN, no mail, no backup job, Home Assistant offline). Run it from a desktop, since it needs my personal age key.
+- **Test it**: `hosts/shuttle-n150/dr-vm.nix` builds a VM from the shuttle's own config, made safe to boot next to the real one (no LAN, no mail, no backup job, Home Assistant offline). Run it from a desktop, since it needs my personal age key (see [Disaster recovery](#disaster-recovery)).
 
 ## Secrets & SSH
 
@@ -121,7 +121,7 @@ The repo is public, so everything in `modules/secrets` is encrypted with [sops](
 ### Who can decrypt what
 
 - **Each host** decrypts with an age key derived from its own SSH host key (`/etc/ssh/ssh_host_ed25519_key`, set in `modules/default.nix`), and only the files `.sops.yaml` encrypts to it. Shuttle gets the server secrets, both desktops get the desktop ones, frigate gets its WireGuard key.
-- **My personal age key** (`~/.config/sops/age/keys.txt`, public key `age1n4a27…`) is a recipient on *every* file. It lives on the desktops only, plus an offline backup in my password manager. It's what I use to edit secrets. Shuttle doesn't have it.
+- **My personal age key** (public key `age1n4a27…`) is a recipient on *every* file. It's what I use to edit secrets. It lives in Bitwarden only (secure note `AGE KEY`), never on disk: on the desktops, `SOPS_AGE_KEY_CMD=sops-age-key` makes sops fetch it through [rbw](https://github.com/doy/rbw) each time (`modules/desktop/default.nix`). rbw asks for the master password via pinentry when its vault is locked. Keep a second offline copy too: lose it and no secret can be edited or re-keyed again.
 
 The host SSH keys are now sops identities: **never regenerate them**. On a reinstall, restore the old `/etc/ssh` host keys, or re-key (see below).
 
@@ -131,6 +131,15 @@ On a desktop:
 
 ```sh
 sops modules/secrets/MY_FILE
+```
+
+One-time rbw setup per desktop (the email stays out of this public repo):
+
+```sh
+rbw config set email <me>
+rbw config set pinentry pinentry-gnome3
+rbw login
+sops-age-key | cut -c1-15   # AGE-SECRET-KEY- means it works
 ```
 
 ### Add a secret
@@ -177,7 +186,15 @@ set -e t
 
 ### Disaster recovery
 
-Personal age key from the password manager → `~/.config/sops/age/keys.txt` (`chmod 600`) → everything can be decrypted and re-keyed again. The DR test VM (`hosts/shuttle-n150/dr-vm.nix`) uses that key, so run it from a desktop.
+The personal age key in Bitwarden (or the offline copy) can decrypt and re-key everything. On a fresh machine without rbw, `SOPS_AGE_KEY_FILE=<file> sops ...` works too; delete the file afterwards.
+
+The DR test VM (`hosts/shuttle-n150/dr-vm.nix`) reads the key from `/run/user/1000/dr-vm-age` (tmpfs). Run it from a desktop, with the steps at the top of that file:
+
+```sh
+install -d -m700 /run/user/1000/dr-vm-age; sops-age-key > /run/user/1000/dr-vm-age/keys.txt
+# build + run the VM ...
+rm -r /run/user/1000/dr-vm-age
+```
 
 ## Cheat sheet
 
