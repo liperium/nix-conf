@@ -1,4 +1,4 @@
-{ ... }:
+{ lib, ... }:
 {
   # UniFi Network Application (jacobalberty image, MongoDB bundled).
   # Uses host networking so L2 device discovery (SSDP/broadcast) works.
@@ -7,7 +7,8 @@
     "d /var/lib/unifi 0755 root root -"
   ];
   virtualisation.oci-containers.containers.unifi = {
-    image = "jacobalberty/unifi:latest";
+    # Pinned by digest in ../../images.json; `nix run .#update` bumps it.
+    image = (import ../../images.nix { inherit lib; }).unifi;
     autoStart = true;
     environment = {
       TZ = "America/Montreal";

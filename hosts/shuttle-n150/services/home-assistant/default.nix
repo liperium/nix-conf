@@ -1,4 +1,4 @@
-{ ... }:
+{ lib, ... }:
 {
   # Google Assistant service account, referenced from HA's configuration.yaml
   # as `!include SERVICE_ACCOUNT.json`. Bind-mounted into the container below.
@@ -16,9 +16,8 @@
   # Backend (docker) is set globally by the invoice-ninja module; inherit it.
   virtualisation.oci-containers = {
     containers.homeassistant = {
-      # Pinned version: bump this tag and rebuild to upgrade (rebuild recreates the container).
-      # Releases: https://github.com/home-assistant/core/releases
-      image = "ghcr.io/home-assistant/home-assistant:2026.11.3";
+      # Pinned by digest in ../../images.json; `nix run .#update` bumps it.
+      image = (import ../../images.nix { inherit lib; }).home-assistant;
       autoStart = true;
       volumes = [
         "home-assistant:/config"

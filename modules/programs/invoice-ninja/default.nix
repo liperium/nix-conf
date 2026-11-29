@@ -12,7 +12,7 @@
 let
   cfg = config.services.invoice-ninja;
 
-  image = "${cfg.image}:${cfg.imageTag}";
+  image = if cfg.imageRef != null then cfg.imageRef else "${cfg.image}:${cfg.imageTag}";
 
   secretPath = config.sops.secrets."invoice-ninja.env".path;
 
@@ -45,6 +45,25 @@ in
       type = lib.types.str;
       default = "latest";
       description = "InvoiceNinja image tag.";
+    };
+
+    imageRef = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "docker.io/invoiceninja/invoiceninja-debian:latest@sha256:…";
+      description = "Full application image reference (e.g. pinned by digest); overrides image/imageTag.";
+    };
+
+    mysqlImage = lib.mkOption {
+      type = lib.types.str;
+      default = "docker.io/library/mysql:8";
+      description = "MySQL image reference.";
+    };
+
+    redisImage = lib.mkOption {
+      type = lib.types.str;
+      default = "docker.io/library/redis:alpine";
+      description = "Redis image reference.";
     };
 
     secretsFile = lib.mkOption {
@@ -95,7 +114,7 @@ in
 
       containers = {
         invoice-ninja-mysql = {
-          image = "docker.io/library/mysql:8";
+          image = cfg.mysqlImage;
           autoStart = true;
           environmentFiles = [ secretPath ];
           volumes = [ "${dataDir}/mysql:/var/lib/mysql" ];
@@ -125,7 +144,7 @@ in
         };
 
         invoice-ninja-redis = {
-          image = "docker.io/library/redis:alpine";
+          image = cfg.redisImage;
           autoStart = true;
           volumes = [ "${dataDir}/redis:/data" ];
           extraOptions = [

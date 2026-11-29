@@ -114,6 +114,12 @@
         };
     in
     {
+      # `nix run .#update`: flake inputs + digest-pinned container images.
+      apps.${system}.update = {
+        type = "app";
+        program = "${import ./scripts/update.nix { pkgs = nixpkgs.legacyPackages.${system}; }}/bin/update";
+      };
+
       nixosConfigurations = {
         frigate = mkHost {
           host = "frigate";
