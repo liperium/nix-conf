@@ -62,10 +62,24 @@ in
     stashapp-tools
   ]);
 
-  scrapers = "${communityScrapers}/scrapers";
+  # `driver.useSurf` (TLS impersonation, since CommunityScrapers #2925) needs a newer
+  # Stash than nixpkgs ships (v0.29.1): those scrapers fail to load with "field
+  # useSurf not found". Drop the line so they load without it. Remove this once
+  # pkgs.stash knows the field.
+  scrapers = pkgs.runCommand "stash-community-scrapers" { } ''
+    cp -r ${communityScrapers}/scrapers $out
+    chmod -R u+w $out
+    grep -rlZ --include='*.yml' '^  useSurf: true$' $out | xargs -0 -r sed -i '/^  useSurf: true$/d'
+  '';
 
   plugins = pkgs.runCommand "stash-community-plugins" { } ''
     mkdir -p $out
     ${lib.concatMapStringsSep "\n" (p: "cp -r ${communityScripts}/plugins/${p} $out/") enabledPlugins}
+    chmod -R u+w $out
+    # FileMonitor checks deps by pip name, not import name, then tries (and fails)
+    # to pip install them; both are provided by `python` above.
+    substituteInPlace $out/FileMonitor/filemonitor.py \
+      --replace-fail '"stashapp-tools", "watchdog"' '"stashapi", "watchdog"' \
+      --replace-fail 'modulesInstalled(["pyyaml"]' 'modulesInstalled(["yaml"]'
   '';
 }
