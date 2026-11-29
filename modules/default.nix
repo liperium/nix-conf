@@ -32,6 +32,19 @@
   nix.settings.download-buffer-size = 524288000;
   nix.settings.accept-flake-config = true;
 
+  # Read-only fine-grained GitHub token (Contents: read on the private flake inputs only), so
+  # `github:liperium/...` inputs fetch without any SSH key. One line: `access-tokens = github.com=...`.
+  # `!include` skips the file if it's missing (first activation, before sops installs it).
+  sops.secrets.nix-access-tokens = {
+    sopsFile = ./secrets/nix-access-tokens;
+    format = "binary";
+    mode = "0440";
+    group = "wheel"; # root + liperium (nix runs as both: sudo rebuilds, plain `nix eval`)
+  };
+  nix.extraOptions = ''
+    !include ${config.sops.secrets.nix-access-tokens.path}
+  '';
+
   # Enable networking
   networking = {
     firewall.enable = lib.mkDefault false;
