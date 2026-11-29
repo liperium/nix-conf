@@ -4,6 +4,15 @@ let
   images = import ../../images.nix { inherit lib; };
 in
 {
+  # Off-site backup (see ../backup, which dumps MySQL; data dir is under /zfs-data/apps).
+  shuttle.backup = {
+    exclude = [
+      "/zfs-data/apps/ml-invoice-ninja/mysql" # dumped with mysqldump
+      "/zfs-data/apps/ml-invoice-ninja/redis"
+    ];
+    units = [ "docker-invoice-ninja-app" ];
+  };
+
   imports = [ ../../../../modules/programs/invoice-ninja ];
 
   services.invoice-ninja = {

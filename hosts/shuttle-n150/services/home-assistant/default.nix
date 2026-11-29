@@ -1,5 +1,26 @@
 { lib, ... }:
 {
+  # Off-site backup (see ../backup). The volume is bind-mounted into the container.
+  shuttle.backup =
+    let
+      volume = "/var/lib/docker/volumes/home-assistant/_data";
+    in
+    {
+      paths = [ volume "/var/lib/matter-server" ];
+      sqlite = {
+        "home-assistant_v2.db" = "${volume}/home-assistant_v2.db";
+        "zigbee.db" = "${volume}/zigbee.db";
+      };
+      exclude = [
+        "${volume}/home-assistant_v2.db*" # snapshotted into the dumps dir instead
+        "${volume}/zigbee.db*"
+        "${volume}/backups"
+        "${volume}/tts"
+        "${volume}/deps"
+      ];
+      units = [ "docker-homeassistant" "matter-server" ];
+    };
+
   # Google Assistant service account, referenced from HA's configuration.yaml
   # as `!include SERVICE_ACCOUNT.json`. Bind-mounted into the container below.
   # Owned by root now that the native `hass` user no longer exists.

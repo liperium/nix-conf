@@ -52,6 +52,9 @@ let
   specFile = pkgs.writeText "uptime-kuma-spec.json" (builtins.toJSON spec);
 in
 {
+  # Declared in nix-conf; only history (heartbeats) is left on disk, not backed up.
+  shuttle.backup.exclude = [ "/var/lib/private/uptime-kuma" ];
+
   services.uptime-kuma = {
     enable = true;
     settings = {

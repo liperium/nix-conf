@@ -1,5 +1,7 @@
 { ... }:
 {
+  shuttle.backup.exclude = [ "/var/lib/private/atticd" ]; # Nix binary cache: rebuilt from nix-conf
+
   # Binary cache for the desktops (LAN/WireGuard only via cache.mur).
   services.atticd = {
     enable = true;

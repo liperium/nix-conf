@@ -1,5 +1,27 @@
 { pkgs, lib, ... }:
 {
+  # Off-site backup (see ../backup). Seerr keeps its state in /var/lib/jellyseerr.
+  shuttle.backup = {
+    paths = [
+      "/var/lib/jellyseerr"
+      "/var/lib/sonarr"
+      "/var/lib/radarr"
+      "/var/lib/prowlarr"
+      "/var/lib/bazarr"
+    ];
+    exclude = [
+      "/var/lib/*/MediaCover"
+      "/var/lib/*/logs"
+    ];
+    units = [ "seerr" "sonarr" "radarr" "prowlarr" "bazarr" ];
+    owners = {
+      "/var/lib/sonarr" = "sonarr";
+      "/var/lib/radarr" = "radarr";
+      "/var/lib/prowlarr" = "prowlarr";
+      "/var/lib/bazarr" = "bazarr";
+    };
+  };
+
   services.prowlarr.enable = true; # 9696
   services.sonarr.enable = true; # 8989
   services.sonarr.group = "users";

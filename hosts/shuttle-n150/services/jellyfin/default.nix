@@ -1,5 +1,17 @@
 { pkgs, ... }:
 {
+  # Off-site backup (see ../backup).
+  shuttle.backup = {
+    paths = [ "/var/lib/jellyfin" ];
+    exclude = [
+      "/var/lib/jellyfin/metadata"
+      "/var/lib/jellyfin/transcodes"
+      "/var/lib/jellyfin/log"
+    ];
+    units = [ "jellyfin" ];
+    owners."/var/lib/jellyfin" = "jellyfin";
+  };
+
   services.jellyfin.enable = true; # 8096
   systemd.services.jellyfin.environment.LIBVA_DRIVER_NAME = "iHD";
   environment.systemPackages = [

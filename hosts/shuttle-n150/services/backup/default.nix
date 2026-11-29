@@ -9,24 +9,23 @@
 #
 # Results are reported to Home Assistant through local webhooks: success updates
 # sensor.offsite_backup_last_success, failure sends a phone notification.
+#
+# What gets backed up is declared per service in `shuttle.backup` (options.nix,
+# filled in by each services/<name>/default.nix); this file adds the global
+# parts and generates the restic job and restore script from the merged result.
 let
+  cfg = config.shuttle.backup;
   dumps = "/var/backup/restic-dumps";
   # Copies of game-server worlds (+ small settings files), refreshed before each
   # backup. Kept on disk after a restore; copy a world back into a server by hand.
   gameWorlds = "/var/backup/game-worlds";
-  haVolume = "/var/lib/docker/volumes/home-assistant/_data";
   haWebhook = id: "http://127.0.0.1:8123/api/webhook/${id}";
   webhookOk = "953bf628a1e9e35788fce165e4655670";
   webhookFail = "8b89a03b3600a3f03d3f17765716523a";
 
+  # Live SQLite files (cfg.sqlite, name => source) can't be copied safely while
+  # in use; they are snapshotted with `.backup` into the dump dir.
   sqlite = "${pkgs.sqlite}/bin/sqlite3";
-  # Live SQLite files can't be copied safely while in use; snapshot them with
-  # `.backup` into the dump dir (name => source).
-  sqliteDbs = {
-    "home-assistant_v2.db" = "${haVolume}/home-assistant_v2.db";
-    "zigbee.db" = "${haVolume}/zigbee.db";
-    "authelia.sqlite3" = "/var/lib/authelia-main/db.sqlite3";
-  };
 
   resticOffsite = pkgs.writeShellScriptBin "restic-offsite" ''
     set -a
@@ -37,31 +36,9 @@ let
       --password-file ${config.sops.secrets."restic/password".path} "$@"
   '';
 
-  # Units that read/write restored data: stopped during the restore, started after.
+  # Units that read/write restored data: stopped during a restore, started after.
   # (invoice-ninja-mysql stays up: the SQL dump is imported into it.)
-  appUnits = [
-    "docker-homeassistant" "docker-unifi" "docker-invoice-ninja-app"
-    "immich-server" "immich-machine-learning" "phpfpm-nextcloud" "nextcloud-cron"
-    "authelia-main" "jellyfin" "seerr"
-    "sonarr" "radarr" "prowlarr" "bazarr" "pufferpanel" "stash" "matter-server"
-    "mtg-deck-tool"
-  ];
-
-  # Restored files keep their numeric uid/gid; on a reinstalled system the
-  # service users may get different ids, so re-own each tree by user name.
-  ownership = {
-    "/var/lib/authelia-main" = "authelia-main";
-    "/var/lib/nextcloud" = "nextcloud";
-    "/zfs-data/nextcloud" = "nextcloud";
-    "/zfs-data/immich" = "immich";
-    "/var/lib/jellyfin" = "jellyfin";
-    "/var/lib/sonarr" = "sonarr";
-    "/var/lib/radarr" = "radarr";
-    "/var/lib/prowlarr" = "prowlarr";
-    "/var/lib/bazarr" = "bazarr";
-    "/var/lib/stash" = "stash";
-    "/var/lib/pufferpanel" = "pufferpanel";
-  };
+  appUnits = lib.unique (lib.sort lib.lessThan cfg.units);
 
   restoreScript = pkgs.writeShellApplication {
     name = "restic-restore-offsite";
@@ -120,7 +97,7 @@ let
           chown --reference="$(dirname "${dest}")" "${dest}"
           echo "  ${dest}"
         fi
-      '') sqliteDbs)}
+      '') cfg.sqlite)}
       for f in "$dumps"/nextcloud-*.db; do
         [ -f "$f" ] || continue
         dest=/zfs-data/nextcloud/data/''${f##*/nextcloud-}
@@ -167,7 +144,7 @@ let
         if [ -d "${dir}" ] && id -u ${user} >/dev/null 2>&1; then
           chown -R ${user}:"$(id -gn ${user})" "${dir}"; echo "  ${dir} -> ${user}"
         fi
-      '') ownership)}
+      '') cfg.owners)}
       rm -rf "$dumps"
 
       step "Starting apps"
@@ -186,6 +163,8 @@ let
   };
 in
 {
+  imports = [ ./options.nix ];
+
   sops.secrets."restic/repository" = {
     sopsFile = ../../../../modules/secrets/restic.yaml;
     key = "repository";
@@ -205,63 +184,21 @@ in
     passwordFile = config.sops.secrets."restic/password".path;
     environmentFile = config.sops.secrets."restic/env".path;
 
-    paths = [
+    # Per-service entries come from shuttle.backup; these are the global ones.
+    paths = lib.sort lib.lessThan (lib.unique ([
       dumps
       gameWorlds
-      # App configs
-      haVolume
-      "/var/lib/unifi"
-      "/var/lib/authelia-main"
-      "/var/lib/private" # DynamicUser services
-      "/var/lib/nextcloud"
-      "/var/lib/jellyfin"
-      "/var/lib/jellyseerr"
-      "/var/lib/sonarr"
-      "/var/lib/radarr"
-      "/var/lib/prowlarr"
-      "/var/lib/bazarr"
-      "/var/lib/pufferpanel"
-      "/var/lib/stash"
-      "/var/lib/matter-server"
-      "/zfs-data/apps"
-      # Data
-      "/zfs-data/immich"
-      "/zfs-data/nextcloud/data/liperium/files/Backups"
-    ];
+      "/var/lib/private" # DynamicUser services (generic; per-service excludes below)
+      "/zfs-data/apps" # container/app data (per-service excludes below)
+    ] ++ cfg.paths));
 
-    exclude = [
-      # Snapshotted into ${dumps} instead
-      "${haVolume}/home-assistant_v2.db*"
-      "${haVolume}/zigbee.db*"
-      "/var/lib/authelia-main/db.sqlite3*"
-      "/zfs-data/apps/ml-invoice-ninja/mysql" # dumped with mysqldump
-      "/zfs-data/apps/ml-invoice-ninja/redis"
-      # Regenerable / bulky
-      "${haVolume}/backups"
-      "${haVolume}/tts"
-      "${haVolume}/deps"
-      "/var/lib/unifi/data/db" # live MongoDB; UniFi autobackups (data/backup) are kept
-      "/var/lib/unifi/log"
-      "/var/lib/jellyfin/metadata"
-      "/var/lib/jellyfin/transcodes"
-      "/var/lib/jellyfin/log"
-      "/var/lib/stash/generated"
-      "/var/lib/stash/cache"
-      "/var/lib/*/MediaCover"
-      "/var/lib/*/logs"
-      "/zfs-data/immich/thumbs"
-      "/zfs-data/immich/encoded-video"
-      # Declared in nix-conf; only history (queries, heartbeats, stats) left on disk
-      "/var/lib/private/AdGuardHome"
-      "/var/lib/private/uptime-kuma"
-      "/var/lib/private/atticd" # Nix binary cache: rebuilt from nix-conf
-      # Game servers: only the worlds are kept, copied to ${gameWorlds} before
-      # each run; the game installs themselves are re-downloaded.
-      "/var/lib/pufferpanel/servers"
+    exclude = lib.sort lib.lessThan (lib.unique (cfg.exclude ++ [
       "*.log"
       "*.log.*"
-    ];
+    ]));
 
+    # (Nextcloud's top-level *.db files are a glob, so they are dumped here, not via
+    # shuttle.backup.sqlite.)
     backupPrepareCommand = ''
       set -euo pipefail
       rm -rf ${dumps}
@@ -269,7 +206,7 @@ in
 
       ${lib.concatStringsSep "\n" (lib.mapAttrsToList (name: src: ''
         if [ -f "${src}" ]; then ${sqlite} "${src}" ".backup '${dumps}/${name}'"; fi
-      '') sqliteDbs)}
+      '') cfg.sqlite)}
 
       # Nextcloud uses SQLite too; its DB file sits at the top of the data dir.
       for db in /zfs-data/nextcloud/data/*.db; do

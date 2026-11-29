@@ -1,5 +1,18 @@
 { pkgs, lib, config, ... }:
 {
+  # Off-site backup (see ../backup; its top-level *.db SQLite files are dumped there).
+  shuttle.backup = {
+    paths = [
+      "/var/lib/nextcloud"
+      "/zfs-data/nextcloud/data/liperium/files/Backups"
+    ];
+    units = [ "phpfpm-nextcloud" "nextcloud-cron" ];
+    owners = {
+      "/var/lib/nextcloud" = "nextcloud";
+      "/zfs-data/nextcloud" = "nextcloud";
+    };
+  };
+
   # Nextcloud config
 
   # OCC commands : sudo -i nextcloud-occ YOUR_OCC_COMMAND

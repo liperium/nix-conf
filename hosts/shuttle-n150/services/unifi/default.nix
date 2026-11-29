@@ -1,5 +1,15 @@
 { lib, ... }:
 {
+  # Off-site backup (see ../backup).
+  shuttle.backup = {
+    paths = [ "/var/lib/unifi" ];
+    exclude = [
+      "/var/lib/unifi/data/db" # live MongoDB; UniFi autobackups (data/backup) are kept
+      "/var/lib/unifi/log"
+    ];
+    units = [ "docker-unifi" ];
+  };
+
   # UniFi Network Application (jacobalberty image, MongoDB bundled).
   # Uses host networking so L2 device discovery (SSDP/broadcast) works.
   # Caddy reverse-proxies https://unifi.mur.mattysgervais.com -> https://127.0.0.1:8443.

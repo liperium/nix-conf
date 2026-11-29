@@ -7,7 +7,14 @@ test VM (`hosts/shuttle-n150/dr-vm.nix`). Setting it up showed that most of the
 complexity comes from how data is laid out, not from the backup tool. These are the
 changes that would make backups clearer and easier to maintain.
 
-## 1. Each service declares its own backup needs (biggest win)
+## 1. Each service declares its own backup needs (biggest win) - DONE 2026-11-29
+
+Implemented as `shuttle.backup` (`options.nix`: `paths`, `exclude`, `sqlite` as
+name => file, `units`, `owners` as path => user). Services fill it in at the top of
+their module; `default.nix` generates the restic job and restore script from it.
+Catch-all dirs (`/var/lib/private`, `/zfs-data/apps`), dump hooks (PostgreSQL, MySQL,
+Nextcloud SQLite glob, game worlds) and the restic/B2 wiring stay in `backup/`.
+Not done: the "state dir with no declaration" assertion. The original proposal follows.
 
 **Today:** what gets backed up is one hand-maintained list in `backup/default.nix`
 (~18 paths, ~25 excludes, the SQLite list, DB dumps, the stop/start list, the

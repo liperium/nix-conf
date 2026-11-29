@@ -1,5 +1,14 @@
 { pkgs, lib, ... }:
 {
+  # Off-site backup (see ../backup, which also copies the game worlds).
+  shuttle.backup = {
+    paths = [ "/var/lib/pufferpanel" ];
+    # Only the worlds are kept; the game installs are re-downloaded.
+    exclude = [ "/var/lib/pufferpanel/servers" ];
+    units = [ "pufferpanel" ];
+    owners."/var/lib/pufferpanel" = "pufferpanel";
+  };
+
   # Game server port (was unlabeled in security.nix).
   networking.firewall.allowedUDPPorts = [ 2456 ];
 

@@ -22,6 +22,9 @@ let
   };
 in
 {
+  # Declared in nix-conf; only history (queries, stats) is left on disk, not backed up.
+  shuttle.backup.exclude = [ "/var/lib/private/AdGuardHome" ];
+
   # Fully declarative: the YAML in /var/lib/AdGuardHome is regenerated from
   # this on every start, so changes made in the web UI are lost on restart.
   networking.firewall = {

@@ -1,5 +1,14 @@
 { pkgs, ... }:
 {
+  # Off-site backup (see ../backup).
+  shuttle.backup = {
+    paths = [ "/var/lib/authelia-main" ];
+    sqlite."authelia.sqlite3" = "/var/lib/authelia-main/db.sqlite3";
+    exclude = [ "/var/lib/authelia-main/db.sqlite3*" ]; # snapshotted into the dumps dir instead
+    units = [ "authelia-main" ];
+    owners."/var/lib/authelia-main" = "authelia-main";
+  };
+
   services.authelia.instances.main = {
     enable = true;
     secrets = {

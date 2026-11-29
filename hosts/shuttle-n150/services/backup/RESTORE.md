@@ -5,7 +5,8 @@ volume, `/zfs-data/apps`), Immich (photos + DB, without thumbnails/transcodes),
 the Nextcloud `liperium/files/backup` folder, and consistent database dumps
 (SQLite, PostgreSQL, MySQL). Media, downloads and the Nix store are **not**
 backed up: they are re-downloaded or rebuilt. Repository: restic on Backblaze B2,
-see `default.nix` in this folder.
+see `default.nix` in this folder. Each service declares its own paths in
+`shuttle.backup` (in `services/<name>/default.nix`; options in `options.nix`).
 
 You need: the sops age key (`~/.config/sops/age/keys.txt`, on every personal
 machine) and this repository. Everything else (B2 keys, repo password) is in

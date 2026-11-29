@@ -1,5 +1,16 @@
 { ... }:
 {
+  # Off-site backup (see ../backup).
+  shuttle.backup = {
+    paths = [ "/var/lib/stash" ];
+    exclude = [
+      "/var/lib/stash/generated"
+      "/var/lib/stash/cache"
+    ];
+    units = [ "stash" ];
+    owners."/var/lib/stash" = "stash";
+  };
+
   services.stash = {
     enable = true;
     username = "liperium";

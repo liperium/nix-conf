@@ -1,5 +1,16 @@
 { pkgs, ... }:
 {
+  # Off-site backup (see ../backup; the PostgreSQL dump is taken there).
+  shuttle.backup = {
+    paths = [ "/zfs-data/immich" ];
+    exclude = [
+      "/zfs-data/immich/thumbs"
+      "/zfs-data/immich/encoded-video"
+    ];
+    units = [ "immich-server" "immich-machine-learning" ];
+    owners."/zfs-data/immich" = "immich";
+  };
+
   services.immich = {
     enable = true;
     package = pkgs.unstable.immich;
