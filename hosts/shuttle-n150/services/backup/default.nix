@@ -11,6 +11,9 @@
 # sensor.offsite_backup_last_success, failure sends a phone notification.
 let
   dumps = "/var/backup/restic-dumps";
+  # Copies of game-server worlds (+ small settings files), refreshed before each
+  # backup. Kept on disk after a restore; copy a world back into a server by hand.
+  gameWorlds = "/var/backup/game-worlds";
   haVolume = "/var/lib/docker/volumes/home-assistant/_data";
   haWebhook = id: "http://127.0.0.1:8123/api/webhook/${id}";
   webhookOk = "953bf628a1e9e35788fce165e4655670";
@@ -205,6 +208,7 @@ in
 
     paths = [
       dumps
+      gameWorlds
       # App configs
       haVolume
       "/var/lib/unifi"
@@ -249,6 +253,11 @@ in
       "/var/lib/*/logs"
       "/zfs-data/immich/thumbs"
       "/zfs-data/immich/encoded-video"
+      "/var/lib/private/AdGuardHome/data/querylog.json*" # DNS query history, not settings
+      "/var/lib/private/atticd" # Nix binary cache: rebuilt from nix-conf
+      # Game servers: only the worlds are kept, copied to ${gameWorlds} before
+      # each run; the game installs themselves are re-downloaded.
+      "/var/lib/pufferpanel/servers"
       "*.log"
       "*.log.*"
     ];
@@ -270,6 +279,31 @@ in
       # PostgreSQL (Immich)
       ${pkgs.util-linux}/bin/runuser -u postgres -- \
         ${config.services.postgresql.package}/bin/pg_dumpall > ${dumps}/postgres.sql
+
+      # Game worlds: Minecraft (any dir with level.dat) and Valheim (worlds_local*),
+      # plus each server's small top-level settings files (server.properties, *.json).
+      servers=/var/lib/pufferpanel/servers
+      if [ -d "$servers" ]; then
+        install -d -m 700 ${gameWorlds}
+        for s in "$servers"/*/; do
+          id=$(basename "$s"); out=${gameWorlds}/$id
+          mkdir -p "$out"
+          ${pkgs.findutils}/bin/find "$s" -maxdepth 1 -type f \
+            \( -name '*.properties' -o -name '*.json' -o -name '*.txt' \) -size -1024k \
+            -exec cp -p -t "$out" {} +
+          { ${pkgs.findutils}/bin/find "$s" -maxdepth 3 -name level.dat -printf '%h\n'
+            ${pkgs.findutils}/bin/find "$s" -type d -name 'worlds_local*' -path '*/IronGate/Valheim/*'
+          } | while read -r w; do
+            rel=''${w#"$s"}
+            mkdir -p "$out/$rel"
+            ${pkgs.rsync}/bin/rsync -a --delete "$w/" "$out/$rel/"
+          done
+        done
+        # Servers that no longer exist
+        for o in ${gameWorlds}/*/; do
+          [ -d "$servers/$(basename "$o")" ] || rm -rf "$o"
+        done
+      fi
 
       # Invoice Ninja MySQL (container)
       ${pkgs.docker}/bin/docker exec invoice-ninja-mysql sh -c \
