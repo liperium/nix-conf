@@ -44,13 +44,17 @@ in
     diskSize = 80 * 1024; # MiB, sparse qcow2 (full restore minus Immich photos is ~37 GiB)
     graphics = false;
     forwardPorts = [{ from = "host"; host.port = 2222; guest.port = 22; }];
-    # The restore needs the sops age key, exactly like a real rebuild would.
+    # The VM has its own SSH host key, which isn't a sops recipient, so it decrypts with the
+    # personal age key shared from the machine running it. Run the VM from a desktop: shuttle
+    # itself no longer has the personal key.
     sharedDirectories.agekey = {
       source = "/home/liperium/.config/sops/age";
       target = "/home/liperium/.config/sops/age";
     };
   };
   fileSystems."/home/liperium/.config/sops/age".neededForBoot = true;
+  sops.age.keyFile = "/home/liperium/.config/sops/age/keys.txt";
+  sops.age.sshKeyPaths = lib.mkForce [ ];
   users.users.root.openssh.authorizedKeys.keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPaXteVeooXltzsHdBDfjwBzqLV+NGcNJ3O25ZbmIKdL"
   ];
