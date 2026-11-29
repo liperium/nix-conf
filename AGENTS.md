@@ -71,7 +71,12 @@ The flake pins Nixpkgs 26.05; `pkgs.unstable.*` (nixos-unstable) is available vi
 2. **Hosts**: `mkHost` in flake.nix wires each host with Home Manager (`hmImports`) + sops
 3. **Self-describing modules**: each feature module (e.g. `dev/mapgears.nix`, `environment/niri`) declares everything it needs, even if another module also enables it. Only dedupe boilerplate repeated across host files.
 4. **Secrets**: SOPS with age encryption, secrets accessible at `/run/secrets/...`
-5. **Sites (shuttle-n150)**: a service exposed over HTTPS declares `shuttle.sites.<name>` (host, `public`/`internal`, upstream) in its own folder; Caddy vhosts and Uptime Kuma monitors are generated from it (`services/sites.nix`). Don't hand-edit vhosts or Kuma monitors.
+5. **Shuttle services declare their own needs** (shuttle-n150), in their own folder:
+   - `shuttle.sites.<name>` (host, `public`/`internal`, upstream, optional `homer`): Caddy vhosts, Uptime Kuma monitors and the Homer dashboard are generated from it (`services/sites.nix`). Internal sites get the LAN/WireGuard-only check automatically.
+   - `shuttle.backup` (paths, excludes, SQLite files, units to stop on restore, owners): the restic backup and restore script are generated from it (`services/backup/options.nix`).
+   - `networking.firewall.allowed*Ports` for the ports the service needs; `security.nix` only keeps SSH.
+   - Shared values (server IP, subnets, ntfy topic) come from `config.shuttle.network` / `config.shuttle.ntfyTopic` (`network.nix`).
+   Don't hand-edit vhosts, Kuma monitors, Homer items or backup lists.
 6. **Theming**: Catppuccin (mocha, mauve accent) applied system-wide via catppuccin.homeModules
 
 ### Server Services (shuttle-n150)
