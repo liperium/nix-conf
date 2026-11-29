@@ -21,6 +21,10 @@ creation_rules:
   - path_regex: modules/secrets/(attic-push-token|clickup|jenkins)$
     key_groups:
       - age: [*personal, *battleship, *frigate]
+  # Every host: read-only GitHub token for the private flake inputs (nix access-tokens)
+  - path_regex: modules/secrets/nix-access-tokens$
+    key_groups:
+      - age: [*personal, *shuttle, *battleship, *frigate]
   # Anything else (incl. new files until a rule is added): personal key only
   - path_regex: modules/secrets/.*$
     key_groups:
