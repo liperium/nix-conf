@@ -10,7 +10,7 @@ keys:
 
 creation_rules:
   # Server
-  - path_regex: modules/secrets/(adguard\.yaml|attic\.env|authelia-users\.yml|authelia\.yaml|caddy\.env|ddclient\.conf|hass-google-service-account\.json|invoice-ninja\.env|nextcloud-admin-pass|qvpn\.conf|restic\.yaml|wg-privatekey)$
+  - path_regex: modules/secrets/(adguard\.yaml|attic\.env|authelia-users\.yml|authelia\.yaml|caddy\.env|ddclient\.conf|hass-google-service-account\.json|invoice-ninja\.env|nextcloud-admin-pass|qvpn\.conf|restic\.yaml|stashdb|wg-privatekey)$
     key_groups:
       - age: [*personal, *shuttle]
   # Laptop (frigate WireGuard)

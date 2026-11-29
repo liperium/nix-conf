@@ -8,8 +8,8 @@ let
   cfg = config.services.stash;
   community = import ./plugins.nix { inherit lib pkgs; };
   libraryPath = "/zfs-data/apps/stash/videos";
-  # Plain file next to the other stash secrets; StashDB is skipped while it is absent.
-  stashdbKeyFile = "/zfs-data/apps/stash/secrets/stashdb-apikey";
+  # sops (modules/secrets/stashdb); read by the root pre-start step below.
+  stashdbKeyFile = config.sops.secrets.stashdb.path;
   stashdbEndpoint = "https://stashdb.org/graphql";
 
   # mutableSettings only seeds config.yml when it is missing, so the keys Nix owns
@@ -67,6 +67,12 @@ in
     ];
     units = [ "stash" ];
     owners."/var/lib/stash" = "stash";
+  };
+
+  sops.secrets.stashdb = {
+    sopsFile = ../../../../modules/secrets/stashdb;
+    format = "binary";
+    restartUnits = [ "stash.service" ];
   };
 
   services.stash = {
