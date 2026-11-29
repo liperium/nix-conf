@@ -63,7 +63,9 @@
     host = "nextcloud.mattysgervais.com";
     exposure = "public";
     upstream = "127.0.0.1:8001";
-    # Unlike the other public sites (kept as-is for now):
+    # DNS-only in Cloudflare (not proxied): the proxy's upload limits would break
+    # sync, so clients connect directly. Hence no Cloudflare-only check, and the
+    # cert comes from the HTTP challenge.
     cloudflareOnly = false;
     dnsChallenge = false;
     monitor.name = "Nextcloud";

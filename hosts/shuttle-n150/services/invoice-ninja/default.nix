@@ -18,7 +18,8 @@ in
   shuttle.sites.invoice-ninja = {
     host = "ml-ninja.gsol.ca";
     exposure = "public";
-    cloudflareOnly = false; # kept as-is for now
+    # Proxied by Cloudflare, but not restricted to it (kept as it was).
+    cloudflareOnly = false;
     extraConfig = ''
       root * /zfs-data/apps/ml-invoice-ninja/public
       encode gzip

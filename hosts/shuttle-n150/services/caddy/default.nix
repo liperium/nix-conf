@@ -71,23 +71,6 @@ in
     ) config.shuttle.sites;
   };
 
-  # Vhosts with nothing behind them in this repo; kept so behaviour doesn't
-  # change. TODO: remove, or add the service they're meant for.
-  shuttle.sites = {
-    fusion = {
-      host = "fusion.mattysgervais.com";
-      exposure = "public";
-      upstream = "127.0.0.1:3041"; # nothing listens here (502)
-      monitor.enable = false;
-    };
-    lidarr = {
-      host = "lidarr.mur.mattysgervais.com";
-      exposure = "internal";
-      upstream = "127.0.0.1:8686"; # no lidarr service defined
-      monitor.enable = false;
-    };
-  };
-
   sops.secrets."caddy.env" = {
     sopsFile = ../../../../modules/secrets/caddy.env;
     format = "dotenv";

@@ -64,13 +64,6 @@ let
             url: "https://immich.mattysgervais.com"
             target: "_blank"
 
-          - name: "Fusion"
-            logo: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/linkace.png"
-            subtitle: "Self-Hosted Construct3"
-            tag: "app"
-            url: "https://fusion.mattysgervais.com"
-            target: "_blank"
-          
           - name: "MTG Scraper"
             logo: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/magic-the-gathering.png"
             subtitle: "Card prices"

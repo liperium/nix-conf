@@ -42,7 +42,8 @@
     host = "hass.mattysgervais.com";
     exposure = "public";
     upstream = "127.0.0.1:8123";
-    # Unlike the other public sites (kept as-is for now):
+    # DNS-only in Cloudflare (not proxied) so the mobile apps reach it directly.
+    # Hence no Cloudflare-only check, and the cert comes from the HTTP challenge.
     cloudflareOnly = false;
     dnsChallenge = false;
     monitor.name = "Home Assistant";
