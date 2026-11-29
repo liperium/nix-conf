@@ -195,6 +195,11 @@
   # SOPS
   sops.defaultSopsFile = ./secrets/secrets.yaml;
   sops.defaultSopsFormat = "yaml";
+  # Each host decrypts with its SSH host key (recipients in .sops.yaml). These host keys are
+  # sops identities now: never regenerate them; on reinstall restore them or re-key with
+  # `sops updatekeys` using the personal key.
+  sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+  # TRANSITION: personal key kept as a fallback until every host is verified; removed at cutover.
   sops.age.keyFile = "/home/liperium/.config/sops/age/keys.txt";
   #sops.secrets.example-key = { };
 

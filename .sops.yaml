@@ -1,16 +1,27 @@
+# Each host decrypts only its own secrets, with an age key derived from its SSH host key
+# (ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub). `personal` is the editing/recovery key:
+# it lives only on the desktops (+ offline backup) and is a recipient on every file.
+# After changing recipients: sops updatekeys -y modules/secrets/<file>
 keys:
-  - &primary age1n4a27kchh8wfwqg4q6sgq8cvwh6pvz2sc3ysc2jyxq0qrv292gtqxdkesc
+  - &personal age1n4a27kchh8wfwqg4q6sgq8cvwh6pvz2sc3ysc2jyxq0qrv292gtqxdkesc
+  - &shuttle age1le5m2qelk354x0rtx3xj85arwkvazaqakmnjv9ty5ygzu90gc5sqcj9s8r
+  - &battleship age1r8ds22l59umajep2pyvc48yhzfvgpqpcx6ctyp9tzxsjs00dkcjs2qgluk
+  - &frigate age1els7tlxhmksumsy96h90rcsmsrjafg36yaff9npgqv3wscnj8q6q8qr6vg
 
 creation_rules:
-  - path_regex: secrets/secrets.yaml$
+  # Server
+  - path_regex: modules/secrets/(adguard\.yaml|attic\.env|authelia-users\.yml|authelia\.yaml|caddy\.env|ddclient\.conf|hass-google-service-account\.json|invoice-ninja\.env|nextcloud-admin-pass|qvpn\.conf|restic\.yaml|wg-privatekey)$
     key_groups:
-    - age:
-      - *primary
-  - path_regex: secrets/caddy.env$
+      - age: [*personal, *shuttle]
+  # Laptop (frigate WireGuard)
+  - path_regex: modules/secrets/secrets\.yaml$
     key_groups:
-    - age:
-      - *primary
-  - path_regex: secrets/*
+      - age: [*personal, *frigate]
+  # Both desktops
+  - path_regex: modules/secrets/(attic-push-token|clickup|jenkins)$
     key_groups:
-    - age:
-      - *primary
+      - age: [*personal, *battleship, *frigate]
+  # Anything else (incl. new files until a rule is added): personal key only
+  - path_regex: modules/secrets/.*$
+    key_groups:
+      - age: [*personal]
