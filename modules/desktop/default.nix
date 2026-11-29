@@ -12,7 +12,8 @@ let
     name = "sops-age-key";
     runtimeInputs = [ pkgs.rbw pkgs.gnugrep ];
     text = ''
-      rbw get --full "AGE KEY" | grep -m1 -E '^AGE-SECRET-KEY-1[0-9A-Z]+$'
+      # -o: take the key from anywhere in the item (notes, a field, trailing spaces/CR are fine)
+      rbw get --full "AGE KEY" | grep -o -m1 -E 'AGE-SECRET-KEY-1[0-9A-Z]{58}'
     '';
   };
 in
