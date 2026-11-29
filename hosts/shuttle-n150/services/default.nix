@@ -2,6 +2,7 @@
 {
   # One folder per service; each declares everything it needs.
   imports = [
+    ./sites.nix
     ./caddy
     ./wireguard
     ./nextcloud

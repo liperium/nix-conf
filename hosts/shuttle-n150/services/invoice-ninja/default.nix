@@ -14,4 +14,24 @@ in
     mysqlImage = images.mysql;
     redisImage = images.redis;
   };
+
+  shuttle.sites.invoice-ninja = {
+    host = "ml-ninja.gsol.ca";
+    exposure = "public";
+    cloudflareOnly = false; # kept as-is for now
+    extraConfig = ''
+      root * /zfs-data/apps/ml-invoice-ninja/public
+      encode gzip
+      php_fastcgi 127.0.0.1:9000 {
+        # SCRIPT_FILENAME is the path inside the app container, not on the host.
+        root /var/www/html/public
+      }
+      file_server
+    '';
+    monitor = {
+      name = "ML-Ninja";
+      acceptedStatusCodes = [ "200-299" ];
+      expiryNotification = false;
+    };
+  };
 }

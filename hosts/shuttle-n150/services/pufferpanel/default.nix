@@ -49,4 +49,11 @@
       PUFFER_PANEL_REGISTRATIONENABLED = "false";
     };
   };
+
+  shuttle.sites.pufferpanel = {
+    host = "pp.mur.mattysgervais.com";
+    exposure = "internal";
+    upstream = "127.0.0.1:2556";
+    monitor.name = "PufferPanel";
+  };
 }

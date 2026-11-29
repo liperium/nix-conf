@@ -13,4 +13,11 @@
       }
     ];
   };
+
+  shuttle.sites.stash = {
+    host = "stash.mur.mattysgervais.com";
+    exposure = "internal";
+    upstream = "127.0.0.1:9999";
+    monitor.enable = false;
+  };
 }

@@ -14,4 +14,11 @@
       User = "liperium";
     };
   };
+
+  shuttle.sites.construct3-hoster = {
+    host = "jeux.mattysgervais.com";
+    exposure = "public";
+    upstream = "127.0.0.1:3010";
+    monitor.name = "Jeux";
+  };
 }

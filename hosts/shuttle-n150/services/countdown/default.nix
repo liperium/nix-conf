@@ -332,4 +332,14 @@ in
     "d /var/lib/countdown 0755 root root -"
     "L+ /var/lib/countdown/index.html - - - - ${countdownHtml}"
   ];
+
+  shuttle.sites.countdown = {
+    host = "countdown.mattysgervais.com";
+    exposure = "public";
+    extraConfig = ''
+      root * /var/lib/countdown
+      file_server
+    '';
+    monitor.name = "Countdown";
+  };
 }

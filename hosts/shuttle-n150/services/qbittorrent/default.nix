@@ -22,4 +22,13 @@
     after = [ "qvpn.service" ];
     requires = [ "qvpn.service" ];
   };
+
+  # qBittorrent runs in the qvpn netns; portMappings only DNATs traffic hitting
+  # the qvpn-br bridge, not loopback, so 127.0.0.1:8182 gets connection refused.
+  shuttle.sites.qbittorrent = {
+    host = "qbittorrent.mur.mattysgervais.com";
+    exposure = "internal";
+    upstream = "192.168.15.1:8182";
+    monitor.enable = false;
+  };
 }

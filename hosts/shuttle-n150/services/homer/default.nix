@@ -176,4 +176,21 @@ in
     "L+ /var/lib/homer - - - - ${pkgs.homer}"
     "L+ /var/lib/homer-config.yml - - - - ${homerConfig}"
   ];
+
+  shuttle.sites.homer = {
+    host = "homepage.mur.mattysgervais.com";
+    exposure = "internal";
+    caddyConfig = ''
+      handle /assets/config.yml {
+        root * /var/lib
+        rewrite * /homer-config.yml
+        file_server
+      }
+      handle {
+        root * /var/lib/homer
+        file_server
+      }
+    '';
+    monitor.enable = false;
+  };
 }

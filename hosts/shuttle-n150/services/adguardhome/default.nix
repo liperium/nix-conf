@@ -382,4 +382,11 @@
       mv -f "$cfg.tmp" "$cfg"
     '';
   };
+
+  shuttle.sites.adguardhome = {
+    host = "adguard.mur.mattysgervais.com";
+    exposure = "internal";
+    upstream = "127.0.0.1:3053";
+    monitor.name = "AdGuard";
+  };
 }

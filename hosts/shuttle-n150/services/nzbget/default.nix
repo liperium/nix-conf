@@ -22,4 +22,12 @@
     after = [ "qvpn.service" ];
     requires = [ "qvpn.service" ];
   };
+
+  # nzbget also runs in the qvpn netns; same 192.168.15.1 gateway rule applies.
+  shuttle.sites.nzbget = {
+    host = "nzbget.mur.mattysgervais.com";
+    exposure = "internal";
+    upstream = "192.168.15.1:6789";
+    monitor.enable = false;
+  };
 }

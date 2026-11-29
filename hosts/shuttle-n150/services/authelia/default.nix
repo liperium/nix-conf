@@ -109,4 +109,11 @@
     key = "session_secret";
     owner = "authelia-main";
   };
+
+  shuttle.sites.authelia = {
+    host = "auth.mattysgervais.com";
+    exposure = "public";
+    upstream = "127.0.0.1:9091";
+    monitor.name = "Authelia";
+  };
 }

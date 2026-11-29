@@ -18,4 +18,11 @@
       vpl-gpu-rt
     ];
   };
+
+  shuttle.sites.jellyfin = {
+    host = "jellyfin.mattysgervais.com";
+    exposure = "public";
+    upstream = "127.0.0.1:8096";
+    monitor.name = "Jellyfin";
+  };
 }

@@ -21,4 +21,11 @@
     sopsFile = ../../../../modules/secrets/attic.env;
     format = "dotenv";
   };
+
+  shuttle.sites.attic = {
+    host = "cache.mur.mattysgervais.com";
+    exposure = "internal";
+    upstream = "127.0.0.1:8199";
+    monitor.enable = false;
+  };
 }

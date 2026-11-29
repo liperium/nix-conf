@@ -16,4 +16,12 @@
       WorkingDirectory = "/var/lib/convertx";
     };
   };
+
+  shuttle.sites.convertx = {
+    host = "convertx.mattysgervais.com";
+    exposure = "public";
+    auth = true;
+    upstream = "127.0.0.1:3000";
+    monitor.name = "ConvertX";
+  };
 }

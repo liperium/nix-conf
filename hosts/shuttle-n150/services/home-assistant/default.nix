@@ -37,4 +37,14 @@
     };
   };
   services.matter-server.enable = true; # Matter wattage plugs
+
+  shuttle.sites.home-assistant = {
+    host = "hass.mattysgervais.com";
+    exposure = "public";
+    upstream = "127.0.0.1:8123";
+    # Unlike the other public sites (kept as-is for now):
+    cloudflareOnly = false;
+    dnsChallenge = false;
+    monitor.name = "Home Assistant";
+  };
 }

@@ -4,4 +4,19 @@
   systemd.tmpfiles.rules = [
     "L+ /var/lib/ml-production-website - - - - ${inputs.ml-production-website.packages.${pkgs.system}.default}"
   ];
+
+  shuttle.sites.ml-production-website = {
+    host = "ml-production.com";
+    exposure = "public";
+    extraConfig = ''
+      root * /var/lib/ml-production-website
+      file_server
+      try_files {path} /index.html
+    '';
+    monitor = {
+      name = "ML-Production";
+      acceptedStatusCodes = [ "200-299" ];
+      expiryNotification = false;
+    };
+  };
 }

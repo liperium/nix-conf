@@ -25,4 +25,25 @@
       "--dns=8.8.8.8"
     ];
   };
+
+  shuttle.sites.unifi = {
+    host = "unifi.mur.mattysgervais.com";
+    exposure = "internal";
+    caddyConfig = ''
+      reverse_proxy https://127.0.0.1:8443 {
+        transport http {
+          tls_insecure_skip_verify
+        }
+        header_up Host {host}
+        header_up X-Forwarded-Host {host}
+        header_up X-Forwarded-Proto https
+        header_up X-Real-IP {remote_host}
+      }
+    '';
+    monitor = {
+      name = "Unifi";
+      acceptedStatusCodes = [ "200-299" ];
+      expiryNotification = false;
+    };
+  };
 }

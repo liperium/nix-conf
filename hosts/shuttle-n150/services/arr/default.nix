@@ -16,4 +16,37 @@
   systemd.services.sonarr.serviceConfig.UMask = lib.mkForce "0002";
   systemd.services.bazarr.serviceConfig.UMask = lib.mkForce "0002";
   systemd.services.bazarr.path = [ pkgs.mediainfo ];
+
+  shuttle.sites = {
+    seerr = {
+      host = "seerr.mattysgervais.com";
+      exposure = "public";
+      upstream = "127.0.0.1:5055";
+      monitor.name = "Seerr";
+    };
+    prowlarr = {
+      host = "prowlarr.mur.mattysgervais.com";
+      exposure = "internal";
+      upstream = "127.0.0.1:9696";
+      monitor.name = "Prowlarr";
+    };
+    radarr = {
+      host = "radarr.mur.mattysgervais.com";
+      exposure = "internal";
+      upstream = "127.0.0.1:7878";
+      monitor.name = "Radarr";
+    };
+    sonarr = {
+      host = "sonarr.mur.mattysgervais.com";
+      exposure = "internal";
+      upstream = "127.0.0.1:8989";
+      monitor.name = "Sonarr";
+    };
+    bazarr = {
+      host = "bazarr.mur.mattysgervais.com";
+      exposure = "internal";
+      upstream = "127.0.0.1:6767";
+      monitor.name = "Bazarr";
+    };
+  };
 }

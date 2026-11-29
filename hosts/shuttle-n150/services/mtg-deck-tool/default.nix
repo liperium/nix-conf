@@ -10,4 +10,13 @@
     port = 8090;
     dataDir = "/zfs-data/apps/mtg-deck";
   };
+
+  # No auth of its own, so Authelia is load-bearing.
+  shuttle.sites.mtg-deck-tool = {
+    host = "mtg-deck.mattysgervais.com";
+    exposure = "public";
+    auth = true;
+    upstream = "127.0.0.1:8090";
+    monitor.name = "MTG Deck";
+  };
 }

@@ -43,4 +43,11 @@
   # systemd.services.immich-machine-learning.serviceConfig.PrivateDevices =
   #   lib.mkForce true;
   users.users.immich.extraGroups = [ "video" "render" ];
+
+  shuttle.sites.immich = {
+    host = "immich.mattysgervais.com";
+    exposure = "public";
+    upstream = "127.0.0.1:2283";
+    monitor.name = "Immich";
+  };
 }

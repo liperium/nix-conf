@@ -58,4 +58,14 @@
     owner = "nextcloud";
   };
 
+
+  shuttle.sites.nextcloud = {
+    host = "nextcloud.mattysgervais.com";
+    exposure = "public";
+    upstream = "127.0.0.1:8001";
+    # Unlike the other public sites (kept as-is for now):
+    cloudflareOnly = false;
+    dnsChallenge = false;
+    monitor.name = "Nextcloud";
+  };
 }
