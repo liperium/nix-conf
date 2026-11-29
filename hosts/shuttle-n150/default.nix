@@ -65,6 +65,9 @@
   };
   environment.sessionVariables = { LIBVA_DRIVER_NAME = "iHD"; };
 
+  # Disaster-recovery test VM (only affects `system.build.vm`), see ./dr-vm.nix.
+  virtualisation.vmVariant.imports = [ ./dr-vm.nix ];
+
   system.stateVersion = "25.05"; # Did you read the comment?
 
 }

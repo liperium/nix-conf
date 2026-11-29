@@ -25,6 +25,146 @@ let
     "authelia.sqlite3" = "/var/lib/authelia-main/db.sqlite3";
     "uptime-kuma.db" = "/var/lib/private/uptime-kuma/kuma.db";
   };
+
+  resticOffsite = pkgs.writeShellScriptBin "restic-offsite" ''
+    set -a
+    . ${config.sops.secrets."restic/env".path}
+    set +a
+    exec ${pkgs.restic}/bin/restic \
+      --repository-file ${config.sops.secrets."restic/repository".path} \
+      --password-file ${config.sops.secrets."restic/password".path} "$@"
+  '';
+
+  # Units that read/write restored data: stopped during the restore, started after.
+  # (invoice-ninja-mysql stays up: the SQL dump is imported into it.)
+  appUnits = [
+    "docker-homeassistant" "docker-unifi" "docker-invoice-ninja-app"
+    "immich-server" "immich-machine-learning" "phpfpm-nextcloud" "nextcloud-cron"
+    "authelia-main" "uptime-kuma" "adguardhome" "jellyfin" "seerr"
+    "sonarr" "radarr" "prowlarr" "bazarr" "pufferpanel" "stash" "matter-server"
+    "mtg-deck-tool"
+  ];
+
+  # Restored files keep their numeric uid/gid; on a reinstalled system the
+  # service users may get different ids, so re-own each tree by user name.
+  ownership = {
+    "/var/lib/authelia-main" = "authelia-main";
+    "/var/lib/nextcloud" = "nextcloud";
+    "/zfs-data/nextcloud" = "nextcloud";
+    "/zfs-data/immich" = "immich";
+    "/var/lib/jellyfin" = "jellyfin";
+    "/var/lib/sonarr" = "sonarr";
+    "/var/lib/radarr" = "radarr";
+    "/var/lib/prowlarr" = "prowlarr";
+    "/var/lib/bazarr" = "bazarr";
+    "/var/lib/stash" = "stash";
+    "/var/lib/pufferpanel" = "pufferpanel";
+  };
+
+  restoreScript = pkgs.writeShellApplication {
+    name = "restic-restore-offsite";
+    runtimeInputs = with pkgs; [ coreutils gnugrep gnused findutils systemd docker
+      config.services.postgresql.package util-linux ];
+    text = ''
+      # Restore the latest off-site snapshot onto this machine. See RESTORE.md.
+      #   restic-restore-offsite [--snapshot ID] [--immich-sample N] [--yes]
+      snapshot=latest; sample=0; yes=0
+      while [ $# -gt 0 ]; do
+        case "$1" in
+          --snapshot) snapshot="$2"; shift 2 ;;
+          --immich-sample) sample="$2"; shift 2 ;;
+          --yes) yes=1; shift ;;
+          *) echo "unknown argument: $1" >&2; exit 2 ;;
+        esac
+      done
+      [ "$(id -u)" = 0 ] || { echo "run as root" >&2; exit 1; }
+      r() { ${resticOffsite}/bin/restic-offsite "$@"; }
+      step() { echo; echo "==> $*"; }
+
+      step "Snapshot"
+      r snapshots "$snapshot" --compact
+      if [ "$yes" != 1 ]; then
+        read -rp "Restore this over the live system? Running apps are stopped. [y/N] " a
+        [ "$a" = y ] || exit 1
+      fi
+
+      step "Stopping apps"
+      for u in ${lib.concatStringsSep " " appUnits}; do
+        systemctl stop "$u.service" "$u.timer" 2>/dev/null || true
+      done
+
+      step "Restoring files ($snapshot)"
+      excl=()
+      if [ "$sample" -gt 0 ]; then
+        excl=(--exclude /zfs-data/immich/library --exclude /zfs-data/immich/upload)
+      fi
+      r restore "$snapshot" --target / "''${excl[@]}"
+      if [ "$sample" -gt 0 ]; then
+        step "Restoring a sample of $sample Immich files"
+        list=$(mktemp)
+        r ls "$snapshot" /zfs-data/immich/library /zfs-data/immich/upload \
+          | grep -iE '\.(jpe?g|heic|png|webp|mp4|mov)$' | head -n "$sample" > "$list" || true
+        if [ -s "$list" ]; then r restore "$snapshot" --target / --include-file "$list"; fi
+        rm -f "$list"
+      fi
+
+      dumps=${dumps}
+      step "SQLite databases"
+      ${lib.concatStringsSep "\n" (lib.mapAttrsToList (name: dest: ''
+        if [ -f "$dumps/${name}" ]; then
+          rm -f "${dest}" "${dest}-wal" "${dest}-shm"
+          install -D -m 600 "$dumps/${name}" "${dest}"
+          echo "  ${dest}"
+        fi
+      '') sqliteDbs)}
+      for f in "$dumps"/nextcloud-*.db; do
+        [ -f "$f" ] || continue
+        dest=/zfs-data/nextcloud/data/''${f##*/nextcloud-}
+        rm -f "$dest" "$dest-wal" "$dest-shm"
+        install -m 640 "$f" "$dest"; echo "  $dest"
+      done
+
+      step "PostgreSQL (Immich)"
+      if [ -f "$dumps/postgres.sql" ]; then
+        grep -oP '^CREATE DATABASE \K[^ ]+' "$dumps/postgres.sql" | grep -vxE 'postgres|template[01]' \
+          | while read -r db; do
+              runuser -u postgres -- dropdb --force --if-exists "$db"
+            done
+        # Roles/extensions that already exist produce harmless errors.
+        runuser -u postgres -- psql -q -o /dev/null -f "$dumps/postgres.sql" postgres 2>&1 \
+          | grep -vE 'already exists|collation version|^(DETAIL|HINT):' || true
+      fi
+
+      step "MySQL (Invoice Ninja)"
+      if [ -f "$dumps/invoice-ninja.sql" ]; then
+        systemctl start docker-invoice-ninja-mysql.service
+        for _ in $(seq 60); do
+          [ "$(docker inspect -f '{{.State.Health.Status}}' invoice-ninja-mysql 2>/dev/null)" = healthy ] && break
+          sleep 2
+        done
+        docker exec -i invoice-ninja-mysql sh -c \
+          'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' < "$dumps/invoice-ninja.sql" 2>&1 \
+          | grep -v 'Using a password' || true
+      fi
+
+      step "Ownership"
+      ${lib.concatStringsSep "\n" (lib.mapAttrsToList (dir: user: ''
+        if [ -d "${dir}" ] && id -u ${user} >/dev/null 2>&1; then
+          chown -R ${user}:"$(id -gn ${user})" "${dir}"; echo "  ${dir} -> ${user}"
+        fi
+      '') ownership)}
+      rm -rf "$dumps"
+
+      step "Starting apps"
+      for u in ${lib.concatStringsSep " " appUnits}; do
+        if systemctl cat "$u.service" >/dev/null 2>&1; then systemctl start "$u.service" || echo "  FAILED: $u"; fi
+        if systemctl cat "$u.timer" >/dev/null 2>&1; then systemctl start "$u.timer" || true; fi
+      done
+
+      step "Done. Follow the checks in RESTORE.md."
+      systemctl --failed --no-pager || true
+    '';
+  };
 in
 {
   sops.secrets."restic/repository" = {
@@ -131,12 +271,9 @@ in
       fi
     '';
 
-    pruneOpts = [
-      "--keep-daily 7"
-      "--keep-weekly 4"
-      "--keep-monthly 6"
-    ];
-    checkOpts = [ "--with-cache" ]; # metadata check after every run
+    # Prune + check run weekly in restic-maintenance-offsite (below), not nightly.
+    pruneOpts = [ ];
+    checkOpts = [ ];
 
     timerConfig = {
       OnCalendar = "03:30";
@@ -145,15 +282,37 @@ in
     };
   };
 
+  # Weekly: apply retention (7 daily, 4 weekly, 6 monthly) and verify the repo.
+  systemd.services.restic-maintenance-offsite = {
+    description = "Prune and check the off-site restic repository";
+    after = [ "network-online.target" "restic-backups-offsite.service" ];
+    wants = [ "network-online.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      CacheDirectory = "restic-backups-offsite"; # share the backup job's cache
+      Environment = "RESTIC_CACHE_DIR=/var/cache/restic-backups-offsite";
+    };
+    script = ''
+      ${resticOffsite}/bin/restic-offsite forget --prune \
+        --keep-daily 7 --keep-weekly 4 --keep-monthly 6
+      ${resticOffsite}/bin/restic-offsite check --with-cache
+    '';
+    postStop = ''
+      if [ "$SERVICE_RESULT" != success ]; then
+        ${pkgs.curl}/bin/curl -fsS -m 10 -X POST -H 'Content-Type: application/json' \
+          -d "{\"result\": \"maintenance: $SERVICE_RESULT\"}" ${haWebhook webhookFail} || true
+      fi
+    '';
+  };
+  systemd.timers.restic-maintenance-offsite = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "Sun 05:00"; # after the nightly backup window
+      Persistent = true;
+    };
+  };
+
   # `restic-offsite <cmd>` wrapper with the repo + credentials preloaded.
-  environment.systemPackages = [
-    (pkgs.writeShellScriptBin "restic-offsite" ''
-      set -a
-      . ${config.sops.secrets."restic/env".path}
-      set +a
-      exec ${pkgs.restic}/bin/restic \
-        --repository-file ${config.sops.secrets."restic/repository".path} \
-        --password-file ${config.sops.secrets."restic/password".path} "$@"
-    '')
-  ];
+  # `restic-restore-offsite`: disaster-recovery restore, see ./RESTORE.md.
+  environment.systemPackages = [ resticOffsite restoreScript ];
 }
