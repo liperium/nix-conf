@@ -4,23 +4,6 @@
   pkgs,
   ...
 }:
-let
-  # Fields AdGuard would otherwise default differently for persistent clients
-  # (it defaults them to false, i.e. per-client settings + no safe-search engines).
-  clientDefaults = {
-    use_global_settings = true;
-    use_global_blocked_services = true;
-    safe_search = lib.genAttrs [
-      "bing"
-      "duckduckgo"
-      "ecosia"
-      "google"
-      "pixabay"
-      "yandex"
-      "youtube"
-    ] (_: true);
-  };
-in
 {
   # Declared in nix-conf; only history (queries, stats) is left on disk, not backed up.
   shuttle.backup.exclude = [ "/var/lib/private/AdGuardHome" ];
@@ -113,27 +96,6 @@ in
 
       querylog.interval = "90d";
       statistics.interval = "1d";
-
-      # Stale 192.168.0.x IPs, kept as they were.
-      clients.persistent = map (c: clientDefaults // c) [
-        {
-          name = "battleship";
-          ids = [ "192.168.0.50" ];
-          tags = [ "device_pc" ];
-          uid = "0199b204-f186-7bf6-8bfa-7bcfa934f5b4";
-        }
-        {
-          name = "pixel-7";
-          ids = [ "192.168.0.51" ];
-          tags = [ "device_phone" ];
-          uid = "0199b205-45a7-731d-94e7-3ef3db3175e4";
-        }
-        {
-          name = "shuttle-n150";
-          ids = [ "192.168.0.15" ];
-          uid = "019a1e5d-33b3-7bfc-9a25-9f73ab07635b";
-        }
-      ];
     };
   };
 
