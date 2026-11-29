@@ -1,35 +1,118 @@
 # nix-conf
 
-My nixos configurations. I've mostly tried to keep an architecture that makes sense for me, I do love my modularity and the portability of my files, so it can feel quite hard to grasp at a glance without being familiar with Nix.
+My NixOS configurations: two desktops and a home server, all from one flake. I like modularity and portable files, so the layout favours "drop a module in, it works" over brevity. It can take a minute to find your way around if you're new to Nix.
 
-Pinned to nixpkgs 26.05, with `pkgs.unstable.*` available (overlay in `modules/default.nix`) for when I want the newest version of something. NixOs has never bricked a package, or a behavior for me as of now. (Which can always be reverted by changing back to previous state)
-
-Currently running Niri on the desktops.
-
-NixOs is what makes sense to me configuration wise for the Linux systems, I love being able to sync everything with a single *git pull* and then updating the system with all of my new configurations just there and ready to go without further configuration. If it works on one pc, it has worked on all my pc's for now.
-
-The server is on NixOs too now (`shuttle-n150`): every service is declared in `hosts/shuttle-n150/services/`, containers included.
+Everything syncs with a `git pull` and a rebuild: if it works on one machine, it works on all of them. Pinned to nixpkgs 26.05, with `pkgs.unstable.*` (overlay in `modules/default.nix`) for when I want the newest version of something. Upgrades have never broken anything for me, and when they do, the previous generation is one reboot away.
 
 ## Hosts
 
-| Host | What |
-|------|------|
-| battleship | Gaming desktop (Niri) |
-| frigate | Framework laptop (Niri, LUKS) |
-| shuttle-n150 | Home server, headless |
+| Host | Machine | Desktop |
+|------|---------|---------|
+| battleship | Gaming desktop | Niri |
+| frigate | Framework laptop (LUKS) | Niri |
+| shuttle-n150 | Intel N150 home server | Headless |
 
-## Folder structure
+## Layout
 
-- home : contains all of my userspace configurations (niri + configs, helix, zellij, etc)
-- hosts : contains host specific configuration, may it be certain packages, or hardware-configuration files. Each host contains a "modules.nix" which grabs them from *modules*
-- modules : contains nix files with specific packages and configurations, these are made to be *drop-in* to work as-is on any host. Thus containing sometimes only packages, and sometimes additionnal configuration. They try to fit a certain purpose, so they can be moved in/out of specific hosts based on the needs.
-  - `modules/secrets` : sops-encrypted secrets (see below)
-- scripts : helper apps, e.g. `nix run .#update` (flake inputs + digest-pinned container images)
-- templates : contains templates that I want to keep across all of my systems. Dev environments for python, rust-Bevy, java. Stuff that took a while to figure out, and I want to have on the fly.
+| Path | What's in it |
+|------|--------------|
+| `flake.nix` | Inputs and hosts. `mkHost` wires each host with Home Manager and sops. |
+| `hosts/<host>/` | Host-specific config. `modules.nix` picks the modules the host uses; `hardware-configuration.nix` is generated. |
+| `hosts/shuttle-n150/services/` | One folder per server service. Each declares everything it needs (see [the shuttle](#the-shuttle-home-server)). |
+| `modules/` | Drop-in system modules that work on any host: `default.nix` is the base for every machine, plus `desktop/` (Niri, gaming, dev environments, printer, KDE Connect, YubiKey, ...) and `hardware/` (SSD, Btrfs, dual boot). |
+| `modules/secrets/` | sops-encrypted secrets (see [Secrets & SSH](#secrets--ssh)). |
+| `home/` | Home Manager config: shell, Helix, Zellij, Niri, Noctalia, ... `console.nix` goes on every host, `desktop.nix` on the GUI ones. |
+| `templates/` | Dev environment templates (Python, Rust/Bevy, Java) I want on hand anywhere. |
+| `scripts/` | Flake apps, e.g. `nix run .#update`. |
 
-## Updates
+## Everyday commands
 
-I update whenever, cause I've never had any problem with upgrades. Mostly every ~2 weeks.
+```sh
+sudo nixos-rebuild switch --flake ~/nix-conf#<host>   # apply
+nix run .#update                                      # flake inputs + container image digests, then review `git diff`
+nix run .#update -- --images                          # container images only
+echo "use flake" >> .envrc && direnv allow            # dev shell from a project's flake
+```
+
+I update every couple of weeks, whenever I feel like it.
+
+## The shuttle (home server)
+
+`shuttle-n150` runs everything as NixOS modules or containers declared in `hosts/shuttle-n150/services/`, one folder per service: Jellyfin, Immich, Nextcloud, Home Assistant, the arr stack, AdGuard Home, Authelia, Uptime Kuma, UniFi, Stash, Attic, game servers, and a few of my own apps.
+
+### Services declare what they need
+
+The server follows one rule: **a service's folder says everything about it**. Nothing about a service is hand-maintained in a central list; the shared pieces are generated from these declarations.
+
+```nix
+# hosts/shuttle-n150/services/jellyfin/default.nix
+shuttle.sites.jellyfin = {
+  host = "jellyfin.mattysgervais.com";
+  exposure = "public";                 # public | internal
+  upstream = "127.0.0.1:8096";
+  # auth = true;                       # put it behind Authelia
+  monitor.name = "Jellyfin";
+  homer = { enable = true; group = "Public"; icon = "jellyfin"; /* ... */ };
+};
+
+shuttle.backup = {
+  paths = [ "/var/lib/jellyfin" ];
+  exclude = [ "/var/lib/jellyfin/metadata" "/var/lib/jellyfin/transcodes" ];
+  units = [ "jellyfin" ];              # stopped while a restore runs
+  owners."/var/lib/jellyfin" = "jellyfin";
+};
+
+networking.firewall.allowedTCPPorts = [ /* only if it needs a port beyond Caddy */ ];
+```
+
+| Declaration | Generates |
+|-------------|-----------|
+| `shuttle.sites` (`services/sites.nix`) | Caddy vhosts, Uptime Kuma monitors, Homer dashboard tiles |
+| `shuttle.backup` (`services/backup/options.nix`) | restic paths and excludes, SQLite snapshots, the restore script's stop/start and re-own lists |
+| `networking.firewall.*` | Open ports (`security.nix` itself only opens SSH) |
+
+Shared values (server IP, LAN and WireGuard subnets, Cloudflare ranges, the ntfy topic) live in `hosts/shuttle-n150/network.nix` as `config.shuttle.network.*`. Upstreams reference a service's own port option where its module has one, so changing a port can't break the proxy.
+
+Adding a service is: create its folder, import it in `services/default.nix`, declare its site, backup and ports. The build fails if two sites claim the same hostname or monitor name.
+
+### How sites are exposed
+
+- **public** (`*.mattysgervais.com` and a couple of other domains): proxied by Cloudflare. Caddy only accepts Cloudflare's edge ranges (plus the LAN) and gets certificates with the Cloudflare DNS challenge. `auth = true` adds Authelia in front for anyone outside the LAN.
+  - Nextcloud and Home Assistant are the exceptions: their DNS records aren't proxied (Cloudflare's upload limits, HA's mobile app), so they take direct traffic and use the HTTP challenge.
+- **internal** (`*.mur.mattysgervais.com`): LAN and WireGuard only. Every internal site gets an IP check automatically, and a catch-all answers anything undeclared with a 404.
+- On the LAN, AdGuard Home rewrites `*.mattysgervais.com` to the shuttle, so traffic stays local. Away from home, WireGuard (`10.100.0.0/24`) gets you onto the internal sites.
+- qBittorrent and NZBGet run confined to a VPN network namespace (`vpn-namespace/`).
+
+### Monitoring
+
+Uptime Kuma checks every site with `monitor.enable` (the default). Its monitors are fully declarative: a sync step rewrites Kuma's database from the site list on every start, and anything created in the web UI is deleted on the next restart.
+
+- **public** sites alert on [ntfy](https://ntfy.sh) after ~3 minutes down.
+- **internal** sites are monitored without alerts.
+
+ZFS (ZED) sends its alerts to the same ntfy topic.
+
+### DNS
+
+AdGuard Home is declarative too (`mutableSettings = false`): only the settings that differ from AdGuard's defaults are in Nix, the web UI login hash comes from sops, and changes made in the UI are lost on restart. It's the LAN's resolver, with no rate limit (an earlier per-subnet limit made the whole LAN share 20 queries per second).
+
+### Security
+
+- Firewall on, with ports opened per service; the LAN and WireGuard are trusted.
+- fail2ban bans IPs hammering SSH, and IPs collecting 401/403/404s from Caddy (it reads Caddy's JSON access log at `/var/log/caddy/access.log`). Cloudflare edges and the LAN are never banned.
+- Containers are pinned by digest in `hosts/shuttle-n150/images.json`, so a rebuild never pulls a surprise image. `nix run .#update` bumps them.
+
+### Binary cache
+
+The shuttle runs [Attic](https://github.com/zhaofengli/attic) at `cache.mur.mattysgervais.com`; the desktops use it as a substituter and push to it (`modules/desktop/attic.nix`).
+
+### Backups and disaster recovery
+
+- **Nightly off-site backup** at 03:30 with restic to Backblaze B2, encrypted client-side. Live SQLite databases are snapshotted with `.backup`, PostgreSQL and MySQL are dumped, and game-server worlds are copied out first. Results go to Home Assistant (a sensor on success, a phone notification on failure).
+- **Retention**: a weekly job (Sunday 05:00) prunes to 7 daily, 4 weekly and 6 monthly snapshots, then checks the repository.
+- **What isn't backed up**: anything declared in this repo (AdGuard, Uptime Kuma's monitors, the Nix cache), and regenerable bulk (thumbnails, transcodes, logs).
+- **Restore**: `restic-restore-offsite` restores the latest snapshot onto a machine and re-owns everything by user name. The runbook is `hosts/shuttle-n150/services/backup/RESTORE.md`.
+- **Test it**: `hosts/shuttle-n150/dr-vm.nix` builds a VM from the shuttle's own config, made safe to boot next to the real one (no LAN, no mail, no backup job, Home Assistant offline). Run it from a desktop, since it needs my personal age key.
 
 ## Secrets & SSH
 
@@ -60,7 +143,7 @@ sops modules/secrets/MY_FILE
    sops encrypt --input-type INPUT_TYPE --in-place ./modules/secrets/MY_FILE
    ```
    `INPUT_TYPE`: binary, json, yaml, dotenv. Files without a known extension are binary, declare them with `format = "binary";`.
-3. Declare it with `sops.secrets."name" = { sopsFile = ...; owner = ...; };` and use `config.sops.secrets."name".path`.
+3. Declare it with `sops.secrets."name" = { sopsFile = ...; owner = ...; };` and use `config.sops.secrets."name".path`. For a `DynamicUser` service, pass it in with `LoadCredential` (see `services/adguardhome`).
 
 ### Add a host / reinstall one
 
@@ -96,29 +179,13 @@ set -e t
 
 Personal age key from the password manager → `~/.config/sops/age/keys.txt` (`chmod 600`) → everything can be decrypted and re-keyed again. The DR test VM (`hosts/shuttle-n150/dr-vm.nix`) uses that key, so run it from a desktop.
 
-## Cheat sheet for Nix stuff
+## Cheat sheet
 
-commit hash : ```git rev-parse HEAD```
-
-### Direnv
-
-echo "use flake" >> .envrc && direnv allow
-
-## Deving for nixpkgs
-
-[Running and building from local nixpkgs](https://nixos.wiki/wiki/Nixpkgs/Create_and_debug_packages)
-
-Get hashes while debugging : ```lib.fakeHash```
-
-## Public key is invalid
-
-1. get key from [here](https://github.com/NixOS/nixpkgs/blob/1f949558617ebb18bbf7005c1c4dc3407d391e93/nixos/modules/services/misc/nix-daemon.nix#L806)
-2. add ```--option trusted-public-keys 'YOUR KEY HERE'```
-
-## Nix cache
-Attach ```--option eval-cache false``` to the command or remove the cached runs ```rm -rf ~/.cache/nix```.
-
-## Keychron
-From [here](https://bbs.archlinux.org/viewtopic.php?id=285709)
-Use ```sudo chmod a+rw /dev/hidraw*``` to make hid devices writeable/readable.
-Open Keychron Launcher, should work!
+| Need | Command |
+|------|---------|
+| Current commit | `git rev-parse HEAD` |
+| Hash placeholder while packaging | `lib.fakeHash` |
+| Stale eval cache | add `--option eval-cache false`, or `rm -rf ~/.cache/nix` |
+| "Public key is invalid" | get the key from [nix-daemon.nix](https://github.com/NixOS/nixpkgs/blob/1f949558617ebb18bbf7005c1c4dc3407d391e93/nixos/modules/services/misc/nix-daemon.nix#L806), then add `--option trusted-public-keys 'KEY'` |
+| Hacking on nixpkgs | [build from a local nixpkgs](https://nixos.wiki/wiki/Nixpkgs/Create_and_debug_packages) |
+| Keychron Launcher can't see the keyboard | `sudo chmod a+rw /dev/hidraw*` ([source](https://bbs.archlinux.org/viewtopic.php?id=285709)) |
