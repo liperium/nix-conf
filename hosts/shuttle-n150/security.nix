@@ -1,30 +1,15 @@
-{ ... }:
+{ config, ... }:
 let
-  # Edit here when LAN changes; every downstream rule below picks it up.
-  lanSubnet = "192.168.1.0/24";
-  wgSubnet = "10.100.0.0/24";
+  # Edit in ../network.nix when the LAN changes; every rule below picks it up.
+  inherit (config.shuttle.network) lanSubnet wgSubnet;
 in
 {
   # Security
   networking.firewall = {
     enable = true;
-    allowedTCPPorts = [
-      80 # Caddy HTTP
-      443 # Caddy HTTPS
-      22 # SSH
-      53 # DNS
-      3053 # AdGuardHome web UI
-      8080 # UniFi device inform (docker container)
-    ];
-    allowedUDPPorts = [
-      51820 # Wireguard
-      53 # DNS
-      3478 # UniFi STUN
-      10001 # UniFi device discovery
-      1900 # UniFi L2 discovery (SSDP)
-      2456
-    ];
-    trustedInterfaces = [ "wg0" ];
+    # Other ports are opened by the service that needs them (caddy, adguardhome,
+    # unifi, wireguard, pufferpanel, ...).
+    allowedTCPPorts = [ 22 ]; # SSH
     # Trust any packet from LAN regardless of iface (WiFi, Ethernet, future renames).
     extraInputRules = ''
       ip saddr ${lanSubnet} accept

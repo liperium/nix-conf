@@ -7,9 +7,13 @@ let
     inherit (pkgs) config;
   };
 
+  net = config.shuttle.network;
+  internalRanges = lib.concatStringsSep " " net.internalRanges;
+
   vhostBody =
     site:
-    if site.caddyConfig != null then
+    lib.optionalString (site.exposure == "internal") "import internal_only\n"
+    + (if site.caddyConfig != null then
       site.caddyConfig
     else
       lib.concatStringsSep "\n" (
@@ -21,9 +25,11 @@ let
           tls {
             dns cloudflare {env.CF_API_TOKEN}
           }''
-      );
+      ));
 in
 {
+  networking.firewall.allowedTCPPorts = [ 80 443 ];
+
   services.caddy = {
     enable = true;
     package = caddyPkgs.caddy.withPlugins {
@@ -37,23 +43,28 @@ in
 
     extraConfig = ''
       (cloudflare_security) {
-        @disallowed not remote_ip 192.168.1.0/24 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22
+        @disallowed not remote_ip ${net.lanSubnet} 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22
         respond @disallowed "Access denied - not using cloudflare proxy" 403
       }
 
       (authelia) {
-        @needs_auth not remote_ip 192.168.1.0/24
+        @needs_auth not remote_ip ${net.lanSubnet}
         forward_auth @needs_auth 127.0.0.1:9091 {
           uri /api/authz/forward-auth
           copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
         }
       }
 
-      # Catch-all for internal subdomains without a site of their own. Named
-      # *.mur vhosts take precedence and do NOT inherit this IP check.
+      # LAN/WireGuard only. Imported by every internal site (see vhostBody);
+      # named vhosts don't inherit the catch-all below, so each needs it.
+      (internal_only) {
+        @not_internal not remote_ip ${internalRanges}
+        respond @not_internal "Access denied - internal" 403
+      }
+
+      # Catch-all for internal subdomains without a site of their own.
       *.mur.mattysgervais.com {
-        @disallowed not remote_ip 192.168.0.0/16 10.100.0.0/24 10.0.0.0/24
-        respond @disallowed "Access denied - internal" 403
+        import internal_only
 
         tls {
           dns cloudflare {env.CF_API_TOKEN}

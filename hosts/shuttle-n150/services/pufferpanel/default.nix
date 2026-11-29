@@ -1,5 +1,8 @@
 { pkgs, lib, ... }:
 {
+  # Game server port (was unlabeled in security.nix).
+  networking.firewall.allowedUDPPorts = [ 2456 ];
+
   systemd.services.pufferpanel = {
     serviceConfig = {
       DynamicUser = lib.mkForce false;

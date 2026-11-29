@@ -8,7 +8,7 @@
     enable = true;
     port = 8501;
     address = "0.0.0.0";
-    openFirewall = false; # firewall is disabled on shuttle-n150
+    openFirewall = false; # only reached through Caddy
   };
 
   shuttle.sites.mtg-scraper = {

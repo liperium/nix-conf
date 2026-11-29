@@ -33,7 +33,7 @@ let
         config = {
           type = "ntfy";
           ntfyserverurl = "https://ntfy.sh";
-          ntfytopic = "FkFtiV69AO4i21vg"; # same topic as ZFS ZED
+          ntfytopic = config.shuttle.ntfyTopic; # same topic as ZFS ZED
           ntfyPriority = 5;
           ntfyPriorityDown = 5;
           ntfyAuthenticationMethod = "none";

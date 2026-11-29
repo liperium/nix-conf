@@ -7,6 +7,11 @@
 {
   # Fully declarative: the YAML in /var/lib/AdGuardHome is regenerated from
   # this on every start, so changes made in the web UI are lost on restart.
+  networking.firewall = {
+    allowedTCPPorts = [ 53 3053 ]; # DNS, web UI
+    allowedUDPPorts = [ 53 ];
+  };
+
   services.adguardhome = {
     enable = true;
     port = 3053;

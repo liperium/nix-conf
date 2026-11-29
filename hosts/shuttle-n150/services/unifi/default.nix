@@ -6,6 +6,14 @@
   systemd.tmpfiles.rules = [
     "d /var/lib/unifi 0755 root root -"
   ];
+  networking.firewall = {
+    allowedTCPPorts = [ 8080 ]; # device inform
+    allowedUDPPorts = [
+      3478 # STUN
+      10001 # device discovery
+      1900 # L2 discovery (SSDP)
+    ];
+  };
   virtualisation.oci-containers.containers.unifi = {
     # Pinned by digest in ../../images.json; `nix run .#update` bumps it.
     image = (import ../../images.nix { inherit lib; }).unifi;

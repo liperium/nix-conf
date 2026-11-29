@@ -1,5 +1,7 @@
 { pkgs, lib, ... }:
 {
+  networking.firewall.allowedUDPPorts = [ 51820 ];
+  networking.firewall.trustedInterfaces = [ "wg0" ];
   networking.nat.enable = true;
   networking.nat.externalInterface = "enp1s0";
   networking.nat.internalInterfaces = [ "wg0" ];
