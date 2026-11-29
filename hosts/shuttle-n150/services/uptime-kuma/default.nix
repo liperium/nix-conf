@@ -69,7 +69,15 @@ in
   shuttle.sites.uptime-kuma = {
     host = "kuma.mur.mattysgervais.com";
     exposure = "internal";
-    upstream = "127.0.0.1:3001";
+    upstream = "127.0.0.1:${toString config.services.uptime-kuma.settings.PORT}";
+    homer = {
+      enable = true;
+      group = "System";
+      order = 30;
+      subtitle = "Monitoring";
+      icon = "uptime-kuma";
+      tag = "system";
+    };
     monitor.name = "Uptime Kuma";
   };
 }

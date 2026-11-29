@@ -162,7 +162,15 @@ in
   shuttle.sites.adguardhome = {
     host = "adguard.mur.mattysgervais.com";
     exposure = "internal";
-    upstream = "127.0.0.1:3053";
+    upstream = "127.0.0.1:${toString config.services.adguardhome.port}";
+    homer = {
+      enable = true;
+      group = "System";
+      order = 10;
+      subtitle = "DNS";
+      icon = "adguard-home";
+      tag = "network";
+    };
     monitor.name = "AdGuard";
   };
 }

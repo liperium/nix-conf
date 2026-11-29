@@ -81,6 +81,14 @@
     # cert comes from the HTTP challenge.
     cloudflareOnly = false;
     dnsChallenge = false;
+    homer = {
+      enable = true;
+      group = "Public";
+      order = 30;
+      subtitle = "Cloud storage";
+      icon = "nextcloud";
+      tag = "storage";
+    };
     monitor.name = "Nextcloud";
   };
 }

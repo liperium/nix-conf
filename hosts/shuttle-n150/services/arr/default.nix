@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ config, pkgs, lib, ... }:
 {
   # Off-site backup (see ../backup). Seerr keeps its state in /var/lib/jellyseerr.
   shuttle.backup = {
@@ -43,31 +43,71 @@
     seerr = {
       host = "seerr.mattysgervais.com";
       exposure = "public";
-      upstream = "127.0.0.1:5055";
+      upstream = "127.0.0.1:${toString config.services.seerr.port}";
+      homer = {
+        enable = true;
+        group = "Public";
+        order = 20;
+        subtitle = "Requests";
+        icon = "jellyseerr";
+        tag = "media";
+      };
       monitor.name = "Seerr";
     };
     prowlarr = {
       host = "prowlarr.mur.mattysgervais.com";
       exposure = "internal";
-      upstream = "127.0.0.1:9696";
+      upstream = "127.0.0.1:${toString config.services.prowlarr.settings.server.port}";
+      homer = {
+        enable = true;
+        group = "Arr*";
+        order = 30;
+        subtitle = "Indexers";
+        icon = "prowlarr";
+        tag = "arr";
+      };
       monitor.name = "Prowlarr";
     };
     radarr = {
       host = "radarr.mur.mattysgervais.com";
       exposure = "internal";
-      upstream = "127.0.0.1:7878";
+      upstream = "127.0.0.1:${toString config.services.radarr.settings.server.port}";
+      homer = {
+        enable = true;
+        group = "Arr*";
+        order = 20;
+        subtitle = "Movies";
+        icon = "radarr";
+        tag = "arr";
+      };
       monitor.name = "Radarr";
     };
     sonarr = {
       host = "sonarr.mur.mattysgervais.com";
       exposure = "internal";
-      upstream = "127.0.0.1:8989";
+      upstream = "127.0.0.1:${toString config.services.sonarr.settings.server.port}";
+      homer = {
+        enable = true;
+        group = "Arr*";
+        order = 10;
+        subtitle = "TV Shows";
+        icon = "sonarr";
+        tag = "arr";
+      };
       monitor.name = "Sonarr";
     };
     bazarr = {
       host = "bazarr.mur.mattysgervais.com";
       exposure = "internal";
-      upstream = "127.0.0.1:6767";
+      upstream = "127.0.0.1:${toString config.services.bazarr.listenPort}";
+      homer = {
+        enable = true;
+        group = "Arr*";
+        order = 40;
+        subtitle = "Subtitles";
+        icon = "bazarr";
+        tag = "arr";
+      };
       monitor.name = "Bazarr";
     };
   };

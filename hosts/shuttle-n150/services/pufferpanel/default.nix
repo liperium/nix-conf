@@ -66,6 +66,14 @@
     host = "pp.mur.mattysgervais.com";
     exposure = "internal";
     upstream = "127.0.0.1:2556";
+    homer = {
+      enable = true;
+      group = "System";
+      order = 50;
+      subtitle = "Game servers";
+      icon = "pufferpanel";
+      tag = "gaming";
+    };
     monitor.name = "PufferPanel";
   };
 }

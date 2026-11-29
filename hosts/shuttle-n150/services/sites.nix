@@ -63,6 +63,62 @@ let
           description = "Full vhost body, replacing everything generated from the options above.";
         };
 
+        homer = {
+          enable = mkOption {
+            type = types.bool;
+            default = false;
+            description = "Show this site as a tile on the Homer dashboard.";
+          };
+          name = mkOption {
+            type = types.str;
+            default = config.monitor.name;
+            defaultText = lib.literalExpression "monitor.name";
+            description = "Tile title.";
+          };
+          subtitle = mkOption {
+            type = types.str;
+            default = "";
+          };
+          icon = mkOption {
+            type = types.nullOr types.str;
+            default = null;
+            example = "jellyfin";
+            description = "Name of a png in walkxcode/dashboard-icons; sets logo.";
+          };
+          logo = mkOption {
+            type = types.nullOr types.str;
+            default =
+              if config.homer.icon == null then
+                null
+              else
+                "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/${config.homer.icon}.png";
+            defaultText = lib.literalExpression "dashboard-icons url of `icon`";
+          };
+          tag = mkOption {
+            type = types.nullOr types.str;
+            default = null;
+          };
+          group = mkOption {
+            type = types.str;
+            default = "";
+            description = "Homer section; must be one of those declared in homer/default.nix.";
+          };
+          order = mkOption {
+            type = types.int;
+            default = 100;
+            description = "Position within the group (ascending, ties by name).";
+          };
+          url = mkOption {
+            type = types.str;
+            default = "https://${config.host}";
+            defaultText = lib.literalExpression ''"https://''${host}"'';
+          };
+          target = mkOption {
+            type = types.str;
+            default = "_blank";
+          };
+        };
+
         monitor = {
           enable = mkOption {
             type = types.bool;

@@ -1,167 +1,52 @@
 { pkgs, config, lib, ... }:
 let
-  homerConfig = pkgs.writeText "config.yml" ''
-    title: "Dashboard"
-    subtitle: "mattysgervais.com"
-    logo: "logo.png"
+  # Sections, in display order. Tiles come from `shuttle.sites.*.homer`
+  # (../sites.nix); a site's `homer.group` names one of these.
+  groups = [
+    { name = "Public"; icon = "fas fa-globe"; }
+    { name = "Arr*"; icon = "fas fa-video"; }
+    { name = "System"; icon = "fas fa-server"; }
+  ];
 
-    header: true
-    footer: '<p>mattysgervais.com</p>'
+  # Tiles that aren't a site declared on this host, per group name, shown
+  # after the site tiles. (None right now.)
+  extraItems = { };
 
-    theme: default
-    defaults:
-      colorTheme: dark
-    links:
-      - name: "GitHub"
-        icon: "fab fa-github"
-        url: "https://github.com"
-        target: "_blank"
+  siteItems =
+    group:
+    map (s: lib.filterAttrs (_: v: v != null) { inherit (s.homer) name subtitle logo tag url target; }) (
+      lib.sortOn (s: [ s.homer.order s.homer.name ]) (
+        lib.filter (s: s.homer.enable && s.homer.group == group) (lib.attrValues config.shuttle.sites)
+      )
+    );
 
-    services:
-      - name: "Public"
-        icon: "fas fa-globe"
-        items:
+  homerData = {
+    title = "Dashboard";
+    subtitle = "mattysgervais.com";
+    logo = "logo.png";
 
-          - name: "Jellyfin"
-            logo: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/jellyfin.png"
-            subtitle: "Media server"
-            tag: "media"
-            url: "https://jellyfin.mattysgervais.com"
-            target: "_blank"
-            
-          - name: "Seerr"
-            logo: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/jellyseerr.png"
-            subtitle: "Requests"
-            tag: "media"
-            url: "https://seerr.mattysgervais.com"
-            target: "_blank"            
+    header = true;
+    footer = "<p>mattysgervais.com</p>";
 
-          - name: "Nextcloud"
-            logo: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/nextcloud.png"
-            subtitle: "Cloud storage"
-            tag: "storage"
-            url: "https://nextcloud.mattysgervais.com"
-            target: "_blank"
+    theme = "default";
+    defaults.colorTheme = "dark";
+    links = [
+      {
+        name = "GitHub";
+        icon = "fab fa-github";
+        url = "https://github.com";
+        target = "_blank";
+      }
+    ];
 
-          - name: "ConvertX"
-            logo: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/convertx.png"
-            subtitle: "File converter"
-            tag: "tools"
-            url: "https://convertx.mattysgervais.com"
-            target: "_blank"
+    services = map (g: {
+      inherit (g) name icon;
+      items = siteItems g.name ++ (extraItems.${g.name} or [ ]);
+    }) groups;
+  };
 
-          - name: "PDF Tools"
-            logo: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/stirling-pdf.png"
-            subtitle: "PDF utilities"
-            tag: "tools"
-            url: "https://pdf.mattysgervais.com"
-            target: "_blank"
-
-          - name: "Immich"
-            logo: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/immich.png"
-            subtitle: "Photos"
-            tag: "media"
-            url: "https://immich.mattysgervais.com"
-            target: "_blank"
-
-          - name: "MTG Scraper"
-            logo: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/magic-the-gathering.png"
-            subtitle: "Card prices"
-            tag: "app"
-            url: "https://mtg.mattysgervais.com"
-            target: "_blank"
-
-          - name: "Authelia"
-            logo: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/authelia.png"
-            subtitle: "Authentication"
-            tag: "auth"
-            url: "https://auth.mattysgervais.com"
-            target: "_blank"
-
-      - name: "Arr*"
-        icon: "fas fa-video"
-        items:
-          - name: "Sonarr"
-            logo: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/sonarr.png"
-            subtitle: "TV Shows"
-            tag: "arr"
-            url: "https://sonarr.mur.mattysgervais.com"
-            target: "_blank"
-
-          - name: "Radarr"
-            logo: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/radarr.png"
-            subtitle: "Movies"
-            tag: "arr"
-            url: "https://radarr.mur.mattysgervais.com"
-            target: "_blank"
-
-          - name: "Prowlarr"
-            logo: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/prowlarr.png"
-            subtitle: "Indexers"
-            tag: "arr"
-            url: "https://prowlarr.mur.mattysgervais.com"
-            target: "_blank"
-
-          - name: "Bazarr"
-            logo: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/bazarr.png"
-            subtitle: "Subtitles"
-            tag: "arr"
-            url: "https://bazarr.mur.mattysgervais.com"
-            target: "_blank"
-
-          - name: "qBittorrent"
-            logo: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/qbittorrent.png"
-            subtitle: "Torrents"
-            tag: "download"
-            url: "https://qbittorrent.mur.mattysgervais.com"
-            target: "_blank"
-
-          - name: "NZBGet"
-            logo: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/nzbget.png"
-            subtitle: "Usenet"
-            tag: "download"
-            url: "https://nzbget.mur.mattysgervais.com"
-            target: "_blank"
-
-      - name: "System"
-        icon: "fas fa-server"
-        items:
-          - name: "AdGuard"
-            logo: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/adguard-home.png"
-            subtitle: "DNS"
-            tag: "network"
-            url: "https://adguard.mur.mattysgervais.com"
-            target: "_blank"
-
-          - name: "UniFi"
-            logo: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/unifi.png"
-            subtitle: "Network controller"
-            tag: "network"
-            url: "https://unifi.mur.mattysgervais.com"
-            target: "_blank"
-
-          - name: "Uptime Kuma"
-            logo: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/uptime-kuma.png"
-            subtitle: "Monitoring"
-            tag: "system"
-            url: "https://kuma.mur.mattysgervais.com"
-            target: "_blank"
-
-          - name: "Home Assistant"
-            logo: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/home-assistant.png"
-            subtitle: "Home automation"
-            tag: "automation"
-            url: "http://hass.mattysgervais.com"
-            target: "_blank"
-
-          - name: "PufferPanel"
-            logo: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/pufferpanel.png"
-            subtitle: "Game servers"
-            tag: "gaming"
-            url: "https://pp.mur.mattysgervais.com"
-            target: "_blank"
-
-  '';
+  # JSON is valid YAML.
+  homerConfig = pkgs.writeText "config.yml" (builtins.toJSON homerData);
 in
 {
   # Create symlinks for Caddy to serve homer

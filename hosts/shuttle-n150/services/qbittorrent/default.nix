@@ -29,6 +29,15 @@
     host = "qbittorrent.mur.mattysgervais.com";
     exposure = "internal";
     upstream = "192.168.15.1:8182";
+    homer = {
+      enable = true;
+      name = "qBittorrent";
+      group = "Arr*";
+      order = 50;
+      subtitle = "Torrents";
+      icon = "qbittorrent";
+      tag = "download";
+    };
     monitor.enable = false;
   };
 }

@@ -1,4 +1,4 @@
-{ inputs, pkgs, ... }:
+{ config, inputs, pkgs, ... }:
 {
   systemd.services.construct3-hoster = {
     description = "Construct3 game hoster";
@@ -18,7 +18,7 @@
   shuttle.sites.construct3-hoster = {
     host = "jeux.mattysgervais.com";
     exposure = "public";
-    upstream = "127.0.0.1:3010";
+    upstream = "127.0.0.1:${toString config.systemd.services.construct3-hoster.environment.PORT}";
     monitor.name = "Jeux";
   };
 }

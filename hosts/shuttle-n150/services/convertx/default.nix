@@ -22,6 +22,14 @@
     exposure = "public";
     auth = true;
     upstream = "127.0.0.1:3000";
+    homer = {
+      enable = true;
+      group = "Public";
+      order = 40;
+      subtitle = "File converter";
+      icon = "convertx";
+      tag = "tools";
+    };
     monitor.name = "ConvertX";
   };
 }

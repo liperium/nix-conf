@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ config, inputs, ... }:
 {
   imports = [
     inputs.mtg-card-scraper.nixosModules.default
@@ -15,7 +15,15 @@
     host = "mtg.mattysgervais.com";
     exposure = "public";
     auth = true;
-    upstream = "127.0.0.1:8501";
+    upstream = "127.0.0.1:${toString config.services.mtg-scraper.port}";
+    homer = {
+      enable = true;
+      group = "Public";
+      order = 70;
+      subtitle = "Card prices";
+      icon = "magic-the-gathering";
+      tag = "app";
+    };
     monitor.name = "MTG Scraper";
   };
 }

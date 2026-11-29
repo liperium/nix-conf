@@ -28,6 +28,15 @@
     host = "nzbget.mur.mattysgervais.com";
     exposure = "internal";
     upstream = "192.168.15.1:6789";
+    homer = {
+      enable = true;
+      name = "NZBGet";
+      group = "Arr*";
+      order = 60;
+      subtitle = "Usenet";
+      icon = "nzbget";
+      tag = "download";
+    };
     monitor.enable = false;
   };
 }

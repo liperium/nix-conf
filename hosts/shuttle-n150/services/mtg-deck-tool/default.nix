@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ config, inputs, ... }:
 {
   # Off-site backup: data dir is under /zfs-data/apps (see ../backup).
   shuttle.backup.units = [ "mtg-deck-tool" ];
@@ -19,7 +19,7 @@
     host = "mtg-deck.mattysgervais.com";
     exposure = "public";
     auth = true;
-    upstream = "127.0.0.1:8090";
+    upstream = "127.0.0.1:${toString config.services.mtg-deck-tool.port}";
     monitor.name = "MTG Deck";
   };
 }

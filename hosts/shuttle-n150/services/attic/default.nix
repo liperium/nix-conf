@@ -1,4 +1,4 @@
-{ ... }:
+{ config, ... }:
 {
   shuttle.backup.exclude = [ "/var/lib/private/atticd" ]; # Nix binary cache: rebuilt from nix-conf
 
@@ -27,7 +27,7 @@
   shuttle.sites.attic = {
     host = "cache.mur.mattysgervais.com";
     exposure = "internal";
-    upstream = "127.0.0.1:8199";
+    upstream = config.services.atticd.settings.listen;
     monitor.enable = false;
   };
 }

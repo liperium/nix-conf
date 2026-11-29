@@ -58,6 +58,15 @@
         header_up X-Real-IP {remote_host}
       }
     '';
+    homer = {
+      enable = true;
+      name = "UniFi";
+      group = "System";
+      order = 20;
+      subtitle = "Network controller";
+      icon = "unifi";
+      tag = "network";
+    };
     monitor = {
       name = "Unifi";
       acceptedStatusCodes = [ "200-299" ];

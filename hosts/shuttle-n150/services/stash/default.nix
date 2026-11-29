@@ -1,4 +1,4 @@
-{ ... }:
+{ config, ... }:
 {
   # Off-site backup (see ../backup).
   shuttle.backup = {
@@ -28,7 +28,7 @@
   shuttle.sites.stash = {
     host = "stash.mur.mattysgervais.com";
     exposure = "internal";
-    upstream = "127.0.0.1:9999";
+    upstream = "127.0.0.1:${toString config.services.stash.settings.port}";
     monitor.enable = false;
   };
 }

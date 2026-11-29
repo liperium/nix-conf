@@ -35,6 +35,14 @@
     host = "jellyfin.mattysgervais.com";
     exposure = "public";
     upstream = "127.0.0.1:8096";
+    homer = {
+      enable = true;
+      group = "Public";
+      order = 10;
+      subtitle = "Media server";
+      icon = "jellyfin";
+      tag = "media";
+    };
     monitor.name = "Jellyfin";
   };
 }

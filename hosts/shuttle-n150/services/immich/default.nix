@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 {
   # Off-site backup (see ../backup; the PostgreSQL dump is taken there).
   shuttle.backup = {
@@ -58,7 +58,15 @@
   shuttle.sites.immich = {
     host = "immich.mattysgervais.com";
     exposure = "public";
-    upstream = "127.0.0.1:2283";
+    upstream = "127.0.0.1:${toString config.services.immich.port}";
+    homer = {
+      enable = true;
+      group = "Public";
+      order = 60;
+      subtitle = "Photos";
+      icon = "immich";
+      tag = "media";
+    };
     monitor.name = "Immich";
   };
 }

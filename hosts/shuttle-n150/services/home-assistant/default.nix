@@ -67,6 +67,15 @@
     # Hence no Cloudflare-only check, and the cert comes from the HTTP challenge.
     cloudflareOnly = false;
     dnsChallenge = false;
+    homer = {
+      enable = true;
+      group = "System";
+      order = 40;
+      subtitle = "Home automation";
+      icon = "home-assistant";
+      tag = "automation";
+      url = "http://hass.mattysgervais.com";
+    };
     monitor.name = "Home Assistant";
   };
 }

@@ -123,6 +123,14 @@
     host = "auth.mattysgervais.com";
     exposure = "public";
     upstream = "127.0.0.1:9091";
+    homer = {
+      enable = true;
+      group = "Public";
+      order = 80;
+      subtitle = "Authentication";
+      icon = "authelia";
+      tag = "auth";
+    };
     monitor.name = "Authelia";
   };
 }
