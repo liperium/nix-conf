@@ -11,6 +11,13 @@
     "version": "5.13.24",
     "digest": "sha256:c3415206b179a6120c96315cf54852e6f923a5e70c79abf5be883721f3f64a4c"
   },
+  "metube": {
+    "image": "ghcr.io/alexta69/metube",
+    "track": "latest",
+    "versionEnv": "METUBE_VERSION",
+    "version": "2026.11.24",
+    "digest": "sha256:c423654da5b9d29b02a8092713607b906d63d17fd7e0a2f52228218a0d3e2a7b"
+  },
   "mysql": {
     "image": "docker.io/library/mysql",
     "track": "8.4",

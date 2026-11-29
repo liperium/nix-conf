@@ -30,6 +30,7 @@
     ./convertx
     ./pufferpanel
     ./stash
+    ./metube
     ./attic
     ./backup
   ];

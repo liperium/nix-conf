@@ -29,6 +29,7 @@ let
     "untagRedundantTags" # drops a parent tag when a more specific child tag is present
     "tagCopyPaste" # copy/paste buttons on tag fields
     "CommunityScriptsUILibrary" # UI dependency of tagCopyPaste
+    "FileMonitor" # watches the library (incl. MeTube downloads) and scans new files
   ];
 
   # `stashapi`, used by most CommunityScripts plugins; not in nixpkgs.
@@ -55,6 +56,9 @@ in
     ps.pycountry
     ps.pillow
     ps.pycryptodome
+    ps.watchdog # FileMonitor
+    ps.schedule # FileMonitor
+    ps.pyyaml # FileMonitor
     stashapp-tools
   ]);
 
