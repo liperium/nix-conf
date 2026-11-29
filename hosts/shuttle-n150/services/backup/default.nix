@@ -102,7 +102,7 @@ let
       if [ "$sample" -gt 0 ]; then
         step "Restoring a sample of $sample Immich files"
         list=$(mktemp)
-        r ls "$snapshot" /zfs-data/immich/library /zfs-data/immich/upload \
+        r ls --recursive "$snapshot" /zfs-data/immich/library /zfs-data/immich/upload \
           | grep -iE '\.(jpe?g|heic|png|webp|mp4|mov)$' | head -n "$sample" > "$list" || true
         if [ -s "$list" ]; then r restore "$snapshot" --target / --include-file "$list"; fi
         rm -f "$list"
@@ -114,6 +114,8 @@ let
         if [ -f "$dumps/${name}" ]; then
           rm -f "${dest}" "${dest}-wal" "${dest}-shm"
           install -D -m 600 "$dumps/${name}" "${dest}"
+          # Same owner as its folder (e.g. DynamicUser services can't open root-owned files).
+          chown --reference="$(dirname "${dest}")" "${dest}"
           echo "  ${dest}"
         fi
       '') sqliteDbs)}
@@ -131,7 +133,8 @@ let
               runuser -u postgres -- dropdb --force --if-exists "$db"
             done
         # Roles/extensions that already exist produce harmless errors.
-        runuser -u postgres -- psql -q -o /dev/null -f "$dumps/postgres.sql" postgres 2>&1 \
+        # Read as root (the dump dir is 0700) and feed it to psql on stdin.
+        runuser -u postgres -- psql -q -o /dev/null postgres < "$dumps/postgres.sql" 2>&1 \
           | grep -vE 'already exists|collation version|^(DETAIL|HINT):' || true
       fi
 
@@ -147,6 +150,16 @@ let
           | grep -v 'Using a password' || true
       fi
 
+      step "Immich folder markers"
+      # Immich refuses to start unless every storage folder has a .immich marker;
+      # thumbs/encoded-video are not backed up, so recreate any missing ones.
+      for d in thumbs encoded-video library upload backups profile; do
+        mkdir -p "/zfs-data/immich/$d"
+        if [ ! -f "/zfs-data/immich/$d/.immich" ]; then
+          echo "restored marker" > "/zfs-data/immich/$d/.immich"; echo "  created $d/.immich"
+        fi
+      done
+
       step "Ownership"
       ${lib.concatStringsSep "\n" (lib.mapAttrsToList (dir: user: ''
         if [ -d "${dir}" ] && id -u ${user} >/dev/null 2>&1; then
@@ -157,7 +170,11 @@ let
 
       step "Starting apps"
       for u in ${lib.concatStringsSep " " appUnits}; do
-        if systemctl cat "$u.service" >/dev/null 2>&1; then systemctl start "$u.service" || echo "  FAILED: $u"; fi
+        # Only units that exist and are wanted on this system (skips disabled ones).
+        if [ "$(systemctl show -p LoadState --value "$u.service")" = loaded ] \
+          && systemctl is-enabled -q "$u.service" 2>/dev/null; then
+          systemctl start "$u.service" || echo "  FAILED: $u"
+        fi
         if systemctl cat "$u.timer" >/dev/null 2>&1; then systemctl start "$u.timer" || true; fi
       done
 

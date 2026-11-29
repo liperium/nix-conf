@@ -41,7 +41,7 @@ in
   virtualisation = {
     memorySize = 4096;
     cores = 2;
-    diskSize = 40 * 1024; # MiB, sparse qcow2
+    diskSize = 80 * 1024; # MiB, sparse qcow2 (full restore minus Immich photos is ~37 GiB)
     graphics = false;
     forwardPorts = [{ from = "host"; host.port = 2222; guest.port = 22; }];
     # The restore needs the sops age key, exactly like a real rebuild would.

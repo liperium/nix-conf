@@ -53,9 +53,27 @@ sudo restic-offsite restore latest --target /tmp/restore --include /var/lib/unif
 
 ## 4. Manual follow-ups
 
-- Hydro-Québec integration: re-authenticate (Settings → Devices & services).
-- Re-enable the backup timer check: `systemctl list-timers restic-backups-offsite`.
+- **UniFi:** its live MongoDB is not backed up; the controller starts empty. In the
+  setup wizard choose "restore from backup" and upload the newest
+  `/var/lib/unifi/data/backup/autobackup/*.unf`. Keep UniFi's auto-backup set to
+  **daily** (Settings → System → Backups), otherwise you lose up to a month.
+- **Immich:** thumbnails and transcoded videos are not backed up. After the restore,
+  run Administration → Jobs → *Generate Thumbnails* and *Transcode Videos* ("Missing").
+- **Home Assistant:** custom integrations reinstall their Python packages on first
+  start (`/config/deps` is not backed up), so it needs internet the first time.
+  Re-authenticate Hydro-Québec (Settings → Devices & services).
+- Check the backup timer is back: `systemctl list-timers 'restic-*'`.
 - Media libraries (Jellyfin, \*arr) keep their config; re-scan once media is back.
+
+## Last restore drill
+
+**2026-11-28**, snapshot `c3ad28c2` (70.8 GiB), in the DR VM: 37.2 GiB restored in
+8 min (Immich photos sampled). Verified against the live shuttle: Home Assistant
+466 entities / 10 automations / 6 Zigbee devices; Immich DB 15,102 assets, server
+up; Invoice Ninja 5 clients / 19 invoices; Nextcloud users + `Backups` folder;
+Authelia, Uptime Kuma, AdGuard up with their data. Bugs found and fixed in the
+script: PostgreSQL dump permissions, Immich sample listing, restored SQLite
+ownership, missing Immich `.immich` markers, false failures for disabled units.
 
 ## Testing this procedure
 
