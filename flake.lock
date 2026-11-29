@@ -212,14 +212,17 @@
     "khronos-go": {
       "flake": false,
       "locked": {
-        "lastModified": 1795818392,
-        "narHash": "sha256-w762Da/OJAC2p0dT6G1l7DJ1eHJXI/WIxKW2l7qcgQY=",
-        "path": "/home/liperium/Programming/MapGears/khronos-go-client",
-        "type": "path"
+        "lastModified": 1795821586,
+        "narHash": "sha256-2BJpShXoo2KqItsjB8FNafQ5neNpJir5o80FU9LaZCk=",
+        "ref": "refs/heads/master",
+        "rev": "9642e951ddd7a06df6113d41c0d28d816c3a6c39",
+        "revCount": 26,
+        "type": "git",
+        "url": "ssh://git@proj.mapgears.com/diffusion/KHRONOSGO/khoronos-go.git"
       },
       "original": {
-        "path": "/home/liperium/Programming/MapGears/khronos-go-client",
-        "type": "path"
+        "type": "git",
+        "url": "ssh://git@proj.mapgears.com/diffusion/KHRONOSGO/khoronos-go.git"
       }
     },
     "ml-production-website": {
