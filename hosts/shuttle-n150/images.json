@@ -1,0 +1,34 @@
+{
+  "home-assistant": {
+    "image": "ghcr.io/home-assistant/home-assistant",
+    "track": "stable",
+    "version": "2026.11.3",
+    "digest": "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847"
+  },
+  "invoice-ninja": {
+    "image": "docker.io/invoiceninja/invoiceninja-debian",
+    "track": "latest",
+    "version": "5.13.24",
+    "digest": "sha256:c3415206b179a6120c96315cf54852e6f923a5e70c79abf5be883721f3f64a4c"
+  },
+  "mysql": {
+    "image": "docker.io/library/mysql",
+    "track": "8.4",
+    "versionEnv": "MYSQL_VERSION",
+    "version": "8.4.9",
+    "digest": "sha256:c36050afdca850f23cef85703f84c7531a5ae155a11b5ee1c60acb09937c4084"
+  },
+  "redis": {
+    "image": "docker.io/library/redis",
+    "track": "8-alpine",
+    "versionEnv": "REDIS_VERSION",
+    "version": "8.8.0",
+    "digest": "sha256:09160599abd229764c0fb44cb6be640294e1d360a54b19985ab4843dcf2d90f1"
+  },
+  "unifi": {
+    "image": "docker.io/jacobalberty/unifi",
+    "track": "latest",
+    "version": "v10.0.162",
+    "digest": "sha256:896c0ab82d33300694dae82982fd7094497afcbea0be92cadc1e94bfead731d3"
+  }
+}

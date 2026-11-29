@@ -30,5 +30,6 @@
     ./pufferpanel
     ./stash
     ./attic
+    ./backup
   ];
 }

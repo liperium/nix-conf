@@ -17,12 +17,14 @@
   };
   # Keep flake input sources (incl. nested ones) alive across GC, otherwise the
   # next rebuild re-downloads every nixpkgs tarball (~1 min).
-  # Private git+ssh inputs are skipped: hosts that don't use them may lack access.
+  # Private git+ssh and local path: inputs are skipped: hosts that don't use them
+  # may lack access (or the directory), and inputs are otherwise fetched lazily.
   system.extraDependencies =
     let
       lock = (builtins.fromJSON (builtins.readFile "${inputs.self}/flake.lock")).nodes;
-      isGit = n: (lock.${lock.root.inputs.${n}}.locked.type or "") == "git";
-      public = lib.filterAttrs (n: _: !isGit n) (removeAttrs inputs [ "self" ]);
+      isHostSpecific = n:
+        builtins.elem (lock.${lock.root.inputs.${n}}.locked.type or "") [ "git" "path" ];
+      public = lib.filterAttrs (n: _: !isHostSpecific n) (removeAttrs inputs [ "self" ]);
       collect = i: [ i.outPath ] ++ lib.concatMap collect (lib.attrValues (i.inputs or { }));
     in
     lib.unique (lib.concatMap collect (lib.attrValues public));
