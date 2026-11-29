@@ -133,11 +133,9 @@ On a desktop:
 sops modules/secrets/MY_FILE
 ```
 
-One-time rbw setup per desktop (the email stays out of this public repo):
+rbw's config (email = my git email, pinentry-gnome3, 1 h lock) is declared with home-manager in `modules/desktop/default.nix`, so `rbw config set` won't work: change it there. One-time per desktop:
 
 ```sh
-rbw config set email <me>
-rbw config set pinentry pinentry-gnome3
 rbw login
 sops-age-key | cut -c1-15   # AGE-SECRET-KEY- means it works
 ```

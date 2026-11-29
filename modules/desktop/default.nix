@@ -18,10 +18,17 @@ let
   };
 in
 {
-  # sops editing: no keys.txt on disk, sops runs this to get the key. One-time per desktop:
-  #   rbw config set email <me>; rbw config set pinentry pinentry-gnome3; rbw login
-  # (rbw, pinentry-gnome3 and sops-age-key are in environment.systemPackages below)
+  # sops editing: no keys.txt on disk, sops runs this to get the key (sops-age-key is in
+  # environment.systemPackages below). One-time per desktop: `rbw login`.
   environment.variables.SOPS_AGE_KEY_CMD = "sops-age-key";
+  # Bitwarden login = my git email (already public in this repo's commits).
+  home-manager.users.liperium.programs.rbw = {
+    enable = true;
+    settings = {
+      email = (lib.findFirst (c: c ? user.email) { } config.programs.git.config).user.email;
+      pinentry = pkgs.pinentry-gnome3;
+    };
+  };
 
   services.xserver.xkb = {
     layout = "us";
@@ -82,8 +89,6 @@ in
   };
   environment.systemPackages = [
     (pkgs.callPackage ./tolaria.nix { })
-    pkgs.rbw
-    pkgs.pinentry-gnome3
     sopsAgeKey
   ];
   #Fonts
