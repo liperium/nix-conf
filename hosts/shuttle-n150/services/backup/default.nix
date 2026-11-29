@@ -26,7 +26,6 @@ let
     "home-assistant_v2.db" = "${haVolume}/home-assistant_v2.db";
     "zigbee.db" = "${haVolume}/zigbee.db";
     "authelia.sqlite3" = "/var/lib/authelia-main/db.sqlite3";
-    "uptime-kuma.db" = "/var/lib/private/uptime-kuma/kuma.db";
   };
 
   resticOffsite = pkgs.writeShellScriptBin "restic-offsite" ''
@@ -43,7 +42,7 @@ let
   appUnits = [
     "docker-homeassistant" "docker-unifi" "docker-invoice-ninja-app"
     "immich-server" "immich-machine-learning" "phpfpm-nextcloud" "nextcloud-cron"
-    "authelia-main" "uptime-kuma" "adguardhome" "jellyfin" "seerr"
+    "authelia-main" "jellyfin" "seerr"
     "sonarr" "radarr" "prowlarr" "bazarr" "pufferpanel" "stash" "matter-server"
     "mtg-deck-tool"
   ];
@@ -213,7 +212,7 @@ in
       haVolume
       "/var/lib/unifi"
       "/var/lib/authelia-main"
-      "/var/lib/private" # DynamicUser services: AdGuard Home, Uptime Kuma, ...
+      "/var/lib/private" # DynamicUser services
       "/var/lib/nextcloud"
       "/var/lib/jellyfin"
       "/var/lib/jellyseerr"
@@ -235,7 +234,6 @@ in
       "${haVolume}/home-assistant_v2.db*"
       "${haVolume}/zigbee.db*"
       "/var/lib/authelia-main/db.sqlite3*"
-      "/var/lib/private/uptime-kuma/kuma.db*"
       "/zfs-data/apps/ml-invoice-ninja/mysql" # dumped with mysqldump
       "/zfs-data/apps/ml-invoice-ninja/redis"
       # Regenerable / bulky
@@ -253,7 +251,9 @@ in
       "/var/lib/*/logs"
       "/zfs-data/immich/thumbs"
       "/zfs-data/immich/encoded-video"
-      "/var/lib/private/AdGuardHome/data/querylog.json*" # DNS query history, not settings
+      # Declared in nix-conf; only history (queries, heartbeats, stats) left on disk
+      "/var/lib/private/AdGuardHome"
+      "/var/lib/private/uptime-kuma"
       "/var/lib/private/atticd" # Nix binary cache: rebuilt from nix-conf
       # Game servers: only the worlds are kept, copied to ${gameWorlds} before
       # each run; the game installs themselves are re-downloaded.

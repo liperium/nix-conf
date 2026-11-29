@@ -49,7 +49,9 @@ sudo restic-offsite restore latest --target /tmp/restore --include /var/lib/unif
 - [ ] Invoice Ninja: log in, clients and invoices present.
 - [ ] Authelia login works for the proxied apps.
 - [ ] UniFi controller sees the APs (may need a re-adopt if the IP changed).
-- [ ] AdGuard, Uptime Kuma: settings and monitors present.
+- [ ] AdGuard, Uptime Kuma: up. Both are declared in nix-conf and not backed up. Kuma starts
+      empty: create the admin account in its web UI, then `systemctl restart uptime-kuma`
+      so the declared monitors are written in.
 
 ## 4. Manual follow-ups
 
