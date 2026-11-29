@@ -8,13 +8,6 @@
 
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
 
-  # Cap dirty page cache at a fixed size instead of 20% of RAM (~6 GB), so big writes
-  # (Steam downloads) flush in small steady chunks instead of stalling the desktop.
-  boot.kernel.sysctl = {
-    "vm.dirty_bytes" = 268435456; # 256 MB
-    "vm.dirty_background_bytes" = 67108864; # 64 MB
-  };
-
   networking.hostName = "battleship";
 
   environment.systemPackages = with pkgs; [

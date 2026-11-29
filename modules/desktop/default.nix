@@ -80,6 +80,10 @@ in
     "vm.swappiness" = lib.mkDefault 100;
     # zram has no seek cost, so don't read ahead neighbouring pages.
     "vm.page-cluster" = 0;
+    # Cap dirty page cache at a fixed size instead of 20% of RAM (GBs), so big writes
+    # (Steam downloads) flush in small steady chunks instead of stalling the desktop.
+    "vm.dirty_bytes" = 268435456; # 256 MB
+    "vm.dirty_background_bytes" = 67108864; # 64 MB
   };
 
   users.users.liperium = {

@@ -28,7 +28,9 @@
       collect = i: [ i.outPath ] ++ lib.concatMap collect (lib.attrValues (i.inputs or { }));
     in
     lib.unique (lib.concatMap collect (lib.attrValues public));
-  nix.settings.auto-optimise-store = true;
+  # Dedupe on a nightly timer (03:45) instead of on every store write, which adds disk I/O to
+  # every build and stalls the desktop on a busy disk.
+  nix.optimise.automatic = true;
   nix.settings.download-buffer-size = 524288000;
   nix.settings.accept-flake-config = true;
 
