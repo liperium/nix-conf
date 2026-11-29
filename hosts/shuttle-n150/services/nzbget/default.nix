@@ -31,11 +31,10 @@
     homer = {
       enable = true;
       name = "NZBGet";
-      group = "Arr*";
+      group = "Downloads";
       order = 60;
       subtitle = "Usenet";
       icon = "nzbget";
-      tag = "download";
     };
     monitor.enable = false;
   };

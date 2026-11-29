@@ -83,11 +83,12 @@
     dnsChallenge = false;
     homer = {
       enable = true;
-      group = "Public";
+      group = "Cloud & Tools";
       order = 30;
       subtitle = "Cloud storage";
+      type = "Nextcloud";
+      proxy.paths = [ "/status.php" ]; # public, no credentials
       icon = "nextcloud";
-      tag = "storage";
     };
     monitor.name = "Nextcloud";
   };

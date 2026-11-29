@@ -24,11 +24,11 @@
     upstream = "127.0.0.1:3000";
     homer = {
       enable = true;
-      group = "Public";
+      group = "Cloud & Tools";
       order = 40;
       subtitle = "File converter";
       icon = "convertx";
-      tag = "tools";
+      iconFormat = "png"; # no svg in dashboard-icons
     };
     monitor.name = "ConvertX";
   };

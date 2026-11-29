@@ -66,9 +66,14 @@ in
 
       # LAN/WireGuard only. Imported by every internal site (see vhostBody);
       # named vhosts don't inherit the catch-all below, so each needs it.
+      # In a `handle`, not a bare `respond`: Caddy runs handle blocks before
+      # respond, so a site built from handle blocks (homer) would never reach
+      # a bare respond and be served to anyone.
       (internal_only) {
         @not_internal not remote_ip ${internalRanges}
-        respond @not_internal "Access denied - internal" 403
+        handle @not_internal {
+          respond "Access denied - internal" 403
+        }
       }
 
       # Catch-all for internal subdomains without a site of their own.

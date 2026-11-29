@@ -18,11 +18,10 @@
     upstream = "127.0.0.1:${toString config.services.mtg-scraper.port}";
     homer = {
       enable = true;
-      group = "Public";
+      group = "Cloud & Tools";
       order = 70;
       subtitle = "Card prices";
-      icon = "magic-the-gathering";
-      tag = "app";
+      faIcon = "fas fa-hat-wizard"; # no dashboard icon for it
     };
     monitor.name = "MTG Scraper";
   };

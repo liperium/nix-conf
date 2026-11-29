@@ -68,11 +68,10 @@
     upstream = "127.0.0.1:2556";
     homer = {
       enable = true;
-      group = "System";
+      group = "Infra";
       order = 50;
       subtitle = "Game servers";
       icon = "pufferpanel";
-      tag = "gaming";
     };
     monitor.name = "PufferPanel";
   };

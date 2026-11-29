@@ -42,12 +42,30 @@ let
       }
     ];
 
-    monitors = map toMonitor (
-      lib.sortOn (s: s.monitor.name) (
-        lib.filter (s: s.monitor.enable) (lib.attrValues config.shuttle.sites)
-      )
-    );
+    monitors = map toMonitor monitored;
+
+    # Read by the Homer dashboard's Uptime Kuma tile; also browsable at
+    # /status/<slug>. One section per exposure.
+    statusPage = {
+      slug = config.shuttle.kumaStatusPage;
+      title = "Shuttle";
+      description = "Managed by nix-conf";
+      groups = [
+        {
+          name = "Public";
+          monitors = map (s: s.monitor.name) (lib.filter (s: s.exposure == "public") monitored);
+        }
+        {
+          name = "Internal";
+          monitors = map (s: s.monitor.name) (lib.filter (s: s.exposure == "internal") monitored);
+        }
+      ];
+    };
   };
+
+  monitored = lib.sortOn (s: s.monitor.name) (
+    lib.filter (s: s.monitor.enable) (lib.attrValues config.shuttle.sites)
+  );
 
   specFile = pkgs.writeText "uptime-kuma-spec.json" (builtins.toJSON spec);
 in
@@ -72,11 +90,14 @@ in
     upstream = "127.0.0.1:${toString config.services.uptime-kuma.settings.PORT}";
     homer = {
       enable = true;
-      group = "System";
+      group = "Infra";
       order = 30;
       subtitle = "Monitoring";
+      # Overall status from the status page kuma-sync declares (see spec).
+      type = "UptimeKuma";
+      extra.slug = config.shuttle.kumaStatusPage;
+      proxy.paths = [ "/api/status-page/*" ]; # public, no credentials
       icon = "uptime-kuma";
-      tag = "system";
     };
     monitor.name = "Uptime Kuma";
   };

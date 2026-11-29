@@ -128,7 +128,40 @@ def sync(db, spec):
                     "INSERT INTO monitor_notification (monitor_id, notification_id) VALUES (?, ?)",
                     (mid, notif_ids[n["name"]]))
 
+    if "statusPage" in spec:
+        sync_status_page(db, spec["statusPage"])
+
     log(f"synced {len(names)} monitors, {len(tag_ids)} tags, {len(notif_ids)} notifications")
+
+
+def sync_status_page(db, page):
+    """Make the declared status page (matched by slug) list the declared groups.
+
+    Only this page is managed; other status pages are left alone. Its groups
+    are recreated each time (they hold no history).
+    """
+    pid = upsert(db, "status_page", "slug", page["slug"], {
+        "slug": page["slug"],
+        "title": page["title"],
+        "description": page.get("description"),
+        "published": 1,
+        "search_engine_index": 0,
+        "show_powered_by": 0,
+    }, {"icon": "/icon.svg", "theme": "auto"})
+
+    db.execute('DELETE FROM "group" WHERE status_page_id = ?', (pid,))
+    monitor_ids = dict(db.execute("SELECT name, id FROM monitor"))
+    for gw, g in enumerate(page["groups"], 1):
+        if not g["monitors"]:
+            continue
+        cur = db.execute(
+            'INSERT INTO "group" (name, public, active, weight, status_page_id) VALUES (?, 1, 1, ?, ?)',
+            (g["name"], gw, pid))
+        for mw, name in enumerate(g["monitors"], 1):
+            db.execute(
+                "INSERT INTO monitor_group (monitor_id, group_id, weight) VALUES (?, ?, ?)",
+                (monitor_ids[name], cur.lastrowid, mw))
+    log(f"synced status page '{page['slug']}'")
 
 
 def main():

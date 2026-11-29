@@ -61,11 +61,10 @@
     homer = {
       enable = true;
       name = "UniFi";
-      group = "System";
+      group = "Infra";
       order = 20;
       subtitle = "Network controller";
       icon = "unifi";
-      tag = "network";
     };
     monitor = {
       name = "Unifi";

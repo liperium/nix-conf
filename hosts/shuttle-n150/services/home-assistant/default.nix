@@ -69,12 +69,16 @@
     dnsChallenge = false;
     homer = {
       enable = true;
-      group = "System";
+      group = "Infra";
       order = 40;
       subtitle = "Home automation";
       icon = "home-assistant";
-      tag = "automation";
-      url = "http://hass.mattysgervais.com";
+      type = "HomeAssistant";
+      proxy = {
+        paths = [ "/api/" "/api/config" "/api/states" ];
+        # Long-lived access token (profile > Security).
+        headers.Authorization = "Bearer {env.HASS_TOKEN}";
+      };
     };
     monitor.name = "Home Assistant";
   };

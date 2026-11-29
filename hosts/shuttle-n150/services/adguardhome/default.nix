@@ -127,11 +127,16 @@
     upstream = "127.0.0.1:${toString config.services.adguardhome.port}";
     homer = {
       enable = true;
-      group = "System";
+      group = "Infra";
       order = 10;
       subtitle = "DNS";
+      type = "AdGuardHome";
+      proxy = {
+        paths = [ "/control/stats" "/control/status" ];
+        # base64 of "admin:<password>"
+        headers.Authorization = "Basic {env.ADGUARD_BASIC_AUTH}";
+      };
       icon = "adguard-home";
-      tag = "network";
     };
     monitor.name = "AdGuard";
   };

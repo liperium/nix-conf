@@ -32,11 +32,16 @@
     homer = {
       enable = true;
       name = "qBittorrent";
-      group = "Arr*";
+      group = "Downloads";
       order = 50;
       subtitle = "Torrents";
+      type = "qBittorrent";
+      proxy = {
+        paths = [ "/api/v2/transfer/info" "/api/v2/torrents/info" ];
+        # Options > WebUI > API key (qBittorrent >= 5.2).
+        headers.Authorization = "Bearer {env.QBITTORRENT_API_KEY}";
+      };
       icon = "qbittorrent";
-      tag = "download";
     };
     monitor.enable = false;
   };

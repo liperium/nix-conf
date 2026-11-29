@@ -1,7 +1,8 @@
 { lib, config, ... }:
 # `shuttle.sites`: each service declares the hostname(s) it is served on.
 # Caddy builds its vhosts from this (caddy/default.nix) and Uptime Kuma its
-# monitors (uptime-kuma/default.nix), so a site is declared once, next to
+# monitors (uptime-kuma/default.nix) and Homer its tiles and smart-card API
+# proxy (homer/default.nix), so a site is declared once, next to
 # the service it belongs to.
 let
   inherit (lib) mkOption types;
@@ -83,7 +84,12 @@ let
             type = types.nullOr types.str;
             default = null;
             example = "jellyfin";
-            description = "Name of a png in walkxcode/dashboard-icons; sets logo.";
+            description = "Name of an icon in homarr-labs/dashboard-icons; sets logo.";
+          };
+          iconFormat = mkOption {
+            type = types.enum [ "svg" "png" ];
+            default = "svg";
+            description = "Which variant of `icon` to use; png only for icons without an svg.";
           };
           logo = mkOption {
             type = types.nullOr types.str;
@@ -91,12 +97,67 @@ let
               if config.homer.icon == null then
                 null
               else
-                "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/${config.homer.icon}.png";
+                "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/${config.homer.iconFormat}/${config.homer.icon}.${config.homer.iconFormat}";
             defaultText = lib.literalExpression "dashboard-icons url of `icon`";
+          };
+          faIcon = mkOption {
+            type = types.nullOr types.str;
+            default = null;
+            example = "fas fa-hat-wizard";
+            description = "Font Awesome icon, for sites with no dashboard icon (used when logo is null).";
           };
           tag = mkOption {
             type = types.nullOr types.str;
+            default = if config.exposure == "public" then "public" else "lan";
+            defaultText = lib.literalExpression ''if exposure == "public" then "public" else "lan"'';
+            description = "Badge on the tile; shows where the site is reachable from.";
+          };
+          tagstyle = mkOption {
+            type = types.nullOr types.str;
+            default = if config.exposure == "public" then "is-warning" else "is-success";
+            defaultText = lib.literalExpression ''if exposure == "public" then "is-warning" else "is-success"'';
+          };
+          type = mkOption {
+            type = types.nullOr types.str;
             default = null;
+            example = "Sonarr";
+            description = ''
+              Homer smart card (live stats on the tile). Its API calls go through
+              `/proxy/<site name>` on the dashboard's own vhost (see `proxy`).
+            '';
+          };
+          extra = mkOption {
+            type = types.attrsOf types.anything;
+            default = { };
+            example = { slug = "shuttle"; };
+            description = "Extra fields for the tile (smart card settings).";
+          };
+          proxy = {
+            paths = mkOption {
+              type = types.listOf types.str;
+              default = [ ];
+              example = [ "/api/v3/health" ];
+              description = ''
+                API paths (Caddy path matchers) the smart card may GET through the
+                dashboard. Anything else is refused, so the injected credentials
+                only ever reach these read-only endpoints.
+              '';
+            };
+            headers = mkOption {
+              type = types.attrsOf types.str;
+              default = { };
+              example = { X-Api-Key = "{env.SONARR_API_KEY}"; };
+              description = ''
+                Headers Caddy sets on proxied calls; API keys come from
+                homer.env (sops) as {env.*} placeholders, so they never reach
+                the browser or the Nix store.
+              '';
+            };
+            upstream = mkOption {
+              type = types.nullOr types.str;
+              default = config.upstream;
+              defaultText = lib.literalExpression "upstream";
+            };
           };
           group = mkOption {
             type = types.str;
@@ -160,6 +221,12 @@ in
       dupes = l: lib.unique (lib.filter (x: lib.count (y: y == x) l > 1) l);
     in
     [
+      {
+        assertion = lib.all (s: s.homer.proxy.paths == [ ] || s.homer.proxy.upstream != null) (
+          lib.attrValues config.shuttle.sites
+        );
+        message = "shuttle.sites: homer.proxy.paths needs an upstream (set homer.proxy.upstream).";
+      }
       {
         assertion = dupes hosts == [ ];
         message = "shuttle.sites: host declared twice: ${toString (dupes hosts)}";

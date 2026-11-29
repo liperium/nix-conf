@@ -73,6 +73,7 @@ The flake pins Nixpkgs 26.05; `pkgs.unstable.*` (nixos-unstable) is available vi
 4. **Secrets**: SOPS with age encryption, secrets accessible at `/run/secrets/...`
 5. **Shuttle services declare their own needs** (shuttle-n150), in their own folder:
    - `shuttle.sites.<name>` (host, `public`/`internal`, upstream, optional `homer`): Caddy vhosts, Uptime Kuma monitors and the Homer dashboard are generated from it (`services/sites.nix`). Internal sites get the LAN/WireGuard-only check automatically.
+     Homer smart cards: `homer.type` + `homer.proxy.{paths,headers}`; the dashboard vhost proxies only those GET paths and adds the API keys from `modules/secrets/homer.env` (`{env.*}`), so keys never reach the browser.
    - `shuttle.backup` (paths, excludes, SQLite files, units to stop on restore, owners): the restic backup and restore script are generated from it (`services/backup/options.nix`).
    - `networking.firewall.allowed*Ports` for the ports the service needs; `security.nix` only keeps SSH.
    - Shared values (server IP, subnets, ntfy topic) come from `config.shuttle.network` / `config.shuttle.ntfyTopic` (`network.nix`).

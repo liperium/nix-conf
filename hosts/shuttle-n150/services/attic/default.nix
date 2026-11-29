@@ -28,6 +28,14 @@
     host = "cache.mur.mattysgervais.com";
     exposure = "internal";
     upstream = config.services.atticd.settings.listen;
+    homer = {
+      enable = true;
+      name = "Attic";
+      group = "Infra";
+      order = 90;
+      subtitle = "Nix binary cache";
+      icon = "nixos";
+    };
     monitor.enable = false;
   };
 }

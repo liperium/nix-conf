@@ -106,6 +106,14 @@ in
     host = "stash.mur.mattysgervais.com";
     exposure = "internal";
     upstream = "127.0.0.1:${toString cfg.settings.port}";
+    homer = {
+      enable = true;
+      name = "Stash";
+      group = "Media";
+      order = 70;
+      subtitle = "Media organizer";
+      icon = "stash";
+    };
     monitor.enable = false;
   };
 }

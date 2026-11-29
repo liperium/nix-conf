@@ -61,11 +61,16 @@
     upstream = "127.0.0.1:${toString config.services.immich.port}";
     homer = {
       enable = true;
-      group = "Public";
+      group = "Media";
       order = 60;
       subtitle = "Photos";
+      type = "Immich";
+      proxy = {
+        paths = [ "/api/server/statistics" ];
+        # Admin API key with the server.statistics permission.
+        headers.x-api-key = "{env.IMMICH_API_KEY}";
+      };
       icon = "immich";
-      tag = "media";
     };
     monitor.name = "Immich";
   };

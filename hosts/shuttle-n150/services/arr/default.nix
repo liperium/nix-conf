@@ -46,11 +46,10 @@
       upstream = "127.0.0.1:${toString config.services.seerr.port}";
       homer = {
         enable = true;
-        group = "Public";
+        group = "Media";
         order = 20;
         subtitle = "Requests";
-        icon = "jellyseerr";
-        tag = "media";
+        icon = "seerr";
       };
       monitor.name = "Seerr";
     };
@@ -60,11 +59,15 @@
       upstream = "127.0.0.1:${toString config.services.prowlarr.settings.server.port}";
       homer = {
         enable = true;
-        group = "Arr*";
+        group = "Downloads";
         order = 30;
         subtitle = "Indexers";
+        type = "Prowlarr";
+        proxy = {
+          paths = [ "/api/v1/health" ];
+          headers.X-Api-Key = "{env.PROWLARR_API_KEY}";
+        };
         icon = "prowlarr";
-        tag = "arr";
       };
       monitor.name = "Prowlarr";
     };
@@ -74,11 +77,15 @@
       upstream = "127.0.0.1:${toString config.services.radarr.settings.server.port}";
       homer = {
         enable = true;
-        group = "Arr*";
+        group = "Downloads";
         order = 20;
         subtitle = "Movies";
+        type = "Radarr";
+        proxy = {
+          paths = [ "/api/v3/health" "/api/v3/queue" "/api/v3/queue/details" "/api/v3/wanted/missing" ];
+          headers.X-Api-Key = "{env.RADARR_API_KEY}";
+        };
         icon = "radarr";
-        tag = "arr";
       };
       monitor.name = "Radarr";
     };
@@ -88,11 +95,15 @@
       upstream = "127.0.0.1:${toString config.services.sonarr.settings.server.port}";
       homer = {
         enable = true;
-        group = "Arr*";
+        group = "Downloads";
         order = 10;
         subtitle = "TV Shows";
+        type = "Sonarr";
+        proxy = {
+          paths = [ "/api/v3/health" "/api/v3/queue" "/api/v3/wanted/missing" ];
+          headers.X-Api-Key = "{env.SONARR_API_KEY}";
+        };
         icon = "sonarr";
-        tag = "arr";
       };
       monitor.name = "Sonarr";
     };
@@ -102,11 +113,10 @@
       upstream = "127.0.0.1:${toString config.services.bazarr.listenPort}";
       homer = {
         enable = true;
-        group = "Arr*";
+        group = "Downloads";
         order = 40;
         subtitle = "Subtitles";
         icon = "bazarr";
-        tag = "arr";
       };
       monitor.name = "Bazarr";
     };
