@@ -212,8 +212,8 @@
     "khronos-go": {
       "flake": false,
       "locked": {
-        "lastModified": 1795712252,
-        "narHash": "sha256-PrcvgkynDwbT1OI+1oLqaDt2FTo4jtubv7kaYWOVsbA=",
+        "lastModified": 1795818392,
+        "narHash": "sha256-w762Da/OJAC2p0dT6G1l7DJ1eHJXI/WIxKW2l7qcgQY=",
         "path": "/home/liperium/Programming/MapGears/khronos-go-client",
         "type": "path"
       },
