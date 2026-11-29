@@ -183,6 +183,12 @@
     };
   };
 
+  # Root holds no SSH keys: `sudo nixos-rebuild` fetches the private git+ssh flake inputs
+  # through the invoking user's agent (local on desktops, forwarded with `ssh shuttle`).
+  security.sudo.extraConfig = ''
+    Defaults:root,%wheel env_keep+=SSH_AUTH_SOCK
+  '';
+
   nixpkgs.overlays = [
     (final: _: {
       # this allows you to access `pkgs.unstable` anywhere in your config
