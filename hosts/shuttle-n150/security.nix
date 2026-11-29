@@ -1,7 +1,7 @@
 { config, ... }:
 let
   # Edit in ../network.nix when the LAN changes; every rule below picks it up.
-  inherit (config.shuttle.network) lanSubnet wgSubnet;
+  inherit (config.shuttle.network) lanSubnet wgSubnet cloudflareRanges;
 in
 {
   # Security
@@ -26,9 +26,12 @@ in
       factor = "4";
     };
   };
-  # Define a custom filter for Caddy
+  # Filter for Caddy's JSON access log (/var/log/caddy/access.log, see
+  # services/caddy). remote_ip is the TCP peer, i.e. what iptables can ban;
+  # for Cloudflare-proxied sites that's a Cloudflare edge, hence ignoreIP below.
   environment.etc."fail2ban/filter.d/caddy-status.conf".text = ''
     [Definition]
+    datepattern = "ts":{EPOCH}
     failregex = ^.*"remote_ip":"<HOST>".*"status":(401|403|404).*$
     ignoreregex =
   '';
@@ -39,6 +42,7 @@ in
         enabled = true;
         filter = "caddy-status";
         logpath = "/var/log/caddy/access.log";
+        backend = "auto"; # a file, not the journal (the default here is systemd)
         maxretry = 10;
         findtime = "10m";
         bantime = "1h";
@@ -50,5 +54,7 @@ in
     "127.0.0.0/8"
     lanSubnet
     wgSubnet
-  ];
+  ]
+  # Never ban Cloudflare edges: that would cut off everyone using that edge.
+  ++ cloudflareRanges;
 }

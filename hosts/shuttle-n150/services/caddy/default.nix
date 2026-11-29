@@ -12,7 +12,8 @@ let
 
   vhostBody =
     site:
-    lib.optionalString (site.exposure == "internal") "import internal_only\n"
+    "import access_log\n"
+    + lib.optionalString (site.exposure == "internal") "import internal_only\n"
     + (if site.caddyConfig != null then
       site.caddyConfig
     else
@@ -42,8 +43,16 @@ in
     logFormat = lib.mkForce "level INFO";
 
     extraConfig = ''
+      # One JSON access log for all sites; fail2ban's caddy-status jail reads it.
+      (access_log) {
+        log {
+          output file /var/log/caddy/access.log
+          format json
+        }
+      }
+
       (cloudflare_security) {
-        @disallowed not remote_ip ${net.lanSubnet} 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22
+        @disallowed not remote_ip ${net.lanSubnet} ${lib.concatStringsSep " " net.cloudflareRanges}
         respond @disallowed "Access denied - not using cloudflare proxy" 403
       }
 
@@ -64,6 +73,7 @@ in
 
       # Catch-all for internal subdomains without a site of their own.
       *.mur.mattysgervais.com {
+        import access_log
         import internal_only
 
         tls {
