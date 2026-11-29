@@ -4,6 +4,7 @@
   imports = [
     ./desktop.nix
     ./niri/default.nix
+    ./ssh.nix
   ];
 
   dconf.settings = {

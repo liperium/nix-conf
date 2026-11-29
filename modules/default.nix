@@ -70,8 +70,9 @@
       "audio"
     ];
     openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPaXteVeooXltzsHdBDfjwBzqLV+NGcNJ3O25ZbmIKdL liperium@battleship"
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPaXteVeooXltzsHdBDfjwBzqLV+NGcNJ3O25ZbmIKdL liperium@frigate"
+      # Shared user key of the desktops (battleship, frigate). Passphrase-protected; never
+      # stored on shuttle (see home/ssh.nix).
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPaXteVeooXltzsHdBDfjwBzqLV+NGcNJ3O25ZbmIKdL liperium-desktops"
     ];
   };
 
