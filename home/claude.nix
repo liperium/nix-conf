@@ -97,6 +97,8 @@ let
 in
 {
   home.packages = [ claudeWrapped pkgs.unstable.uv ];
+  # Plugin helpers (arc-checkout, phab-queue...) in the user's own shell too, not just Claude's.
+  home.sessionPath = [ "${mapgearsMarketplace.source.path}/phabricator/bin" ];
 
   # Sync CLAUDE.md: write static header
   home.activation.syncClaudeMd = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
