@@ -74,6 +74,26 @@ in
     algorithm = "zstd";
     memoryPercent = 50;
   };
+  # Userspace OOM killer, same policy as Fedora/Ubuntu's systemd-oomd-defaults:
+  # kill the worst cgroup when swap is >90% full (any slice, incl. docker/kind), or
+  # when the user session stalls on memory >50% of the time for 20s. Stops the
+  # minutes-long swap-thrash freezes that the kernel OOM killer reacts to far too late.
+  systemd.oomd = {
+    enable = true;
+    settings.OOM = {
+      SwapUsedLimit = "90%";
+      DefaultMemoryPressureDurationSec = "20s";
+    };
+  };
+  systemd.slices."-".sliceConfig.ManagedOOMSwap = "kill";
+  # Plain drop-in: systemd.services."user@" would also inject PATH etc. into the user manager.
+  systemd.packages = [
+    (pkgs.writeTextDir "etc/systemd/system/user@.service.d/10-oomd.conf" ''
+      [Service]
+      ManagedOOMMemoryPressure=kill
+      ManagedOOMMemoryPressureLimit=50%
+    '')
+  ];
   boot.kernel.sysctl = {
     # 100 = anon and file pages cost the same to reclaim. Less eager than the usual
     # zram 180 so a running game's working set isn't compressed while it's still hot.
