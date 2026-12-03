@@ -30,13 +30,44 @@ let
       echo '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"tsh command: always ask"}}'
     fi
   '';
-  # MapGears team skills (phabricator, clickup plugins), with their helpers (jenkins-get,
+  # MapGears team skills (phabricator, clickup, ... plugins), with their helpers (jenkins-get,
   # phab-queue, arc-checkout, clickup-api) and token-guard hooks, come from the agent-skills
-  # marketplace. A directory source, so edits in the clone apply without a rebuild.
+  # marketplace. Claude reads a dedicated checkout that agent-skills-sync keeps on origin/master
+  # (hourly), so the dev clone in ~/Programming/MapGears/agent-skills can sit on any branch.
+  # To try a branch: claude --plugin-dir ~/Programming/MapGears/agent-skills/<plugin>
+  agentSkillsDir = "${config.home.homeDirectory}/.local/share/claude/agent-skills";
+  agentSkillsRepo = "ssh://git@proj.mapgears.com/source/agent-skills.git";
   mapgearsMarketplace = {
-    source = { source = "directory"; path = "${config.home.homeDirectory}/Programming/MapGears/agent-skills"; };
+    source = { source = "directory"; path = agentSkillsDir; };
   };
-  mapgearsPlugins = { "phabricator@mapgears" = true; "clickup@mapgears" = true; "security@mapgears" = true; };
+  # Clone/reset the checkout to origin/master, then enable every plugin its marketplace.json
+  # lists, so new team plugins show up without touching this file.
+  agentSkillsSync = pkgs.writeShellApplication {
+    name = "agent-skills-sync";
+    runtimeInputs = [ pkgs.git pkgs.openssh pkgs.jq pkgs.coreutils ];
+    text = ''
+      dir=${lib.escapeShellArg agentSkillsDir}
+      # Fail instead of hanging on a passphrase/host-key prompt (no TTY under systemd).
+      export GIT_SSH_COMMAND="ssh -o BatchMode=yes"
+      if [ ! -d "$dir/.git" ]; then
+        mkdir -p "$(dirname "$dir")"
+        git clone --branch master ${agentSkillsRepo} "$dir"
+      fi
+      git -C "$dir" fetch --prune origin master
+      git -C "$dir" checkout -q -B master origin/master
+      git -C "$dir" reset -q --hard origin/master
+      git -C "$dir" clean -qfd
+
+      settings="$HOME/.claude/settings.json"
+      mkdir -p "$HOME/.claude"
+      [ -f "$settings" ] || echo '{}' > "$settings"
+      plugins=$(jq '[.plugins[].name | {key: "\(.)@mapgears", value: true}] | from_entries' \
+        "$dir/.claude-plugin/marketplace.json")
+      jq --argjson p "$plugins" '.enabledPlugins = ((.enabledPlugins // {}) + $p)' \
+        "$settings" > "$settings.tmp"
+      if cmp -s "$settings" "$settings.tmp"; then rm "$settings.tmp"; else mv "$settings.tmp" "$settings"; fi
+    '';
+  };
   staticClaudeMd = pkgs.writeText "claude-md-header" ''
     # User-level Claude Instructions
 
@@ -96,9 +127,26 @@ let
   };
 in
 {
-  home.packages = [ claudeWrapped pkgs.unstable.uv ];
+  home.packages = [ claudeWrapped pkgs.unstable.uv agentSkillsSync ];
   # Plugin helpers (arc-checkout, phab-queue...) in the user's own shell too, not just Claude's.
-  home.sessionPath = [ "${mapgearsMarketplace.source.path}/phabricator/bin" ];
+  home.sessionPath = [ "${agentSkillsDir}/phabricator/bin" ];
+
+  systemd.user.services.agent-skills-sync = {
+    Unit.Description = "Keep the MapGears agent-skills checkout on origin/master";
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${agentSkillsSync}/bin/agent-skills-sync";
+    };
+  };
+  systemd.user.timers.agent-skills-sync = {
+    Unit.Description = "Hourly agent-skills sync";
+    Timer = {
+      OnStartupSec = "1min";
+      OnUnitActiveSec = "1h";
+      Persistent = true;
+    };
+    Install.WantedBy = [ "timers.target" ];
+  };
 
   # Sync CLAUDE.md: write static header
   home.activation.syncClaudeMd = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
@@ -116,11 +164,9 @@ in
       --argjson allow '${builtins.toJSON globalAllowPatterns}' \
       --argjson ask '${builtins.toJSON globalAskPatterns}' \
       --argjson mkt '${builtins.toJSON mapgearsMarketplace}' \
-      --argjson plugins '${builtins.toJSON mapgearsPlugins}' \
       '.permissions.allow = ((.permissions.allow // []) + $allow | map(select(startswith("Bash(rtk ") | not)) | unique)
        | .permissions.ask = ((.permissions.ask // []) + $ask | unique)
        | .extraKnownMarketplaces.mapgears = $mkt
-       | .enabledPlugins = ((.enabledPlugins // {}) + $plugins)
        | .hooks.PreToolUse = ([(.hooks.PreToolUse // [])[] | select(tostring | test("claude-ask-tsh|claude-guard-jenkins") | not)]
            + [{matcher: "Bash", hooks: [{type: "command", command: "${askTshHook}"}]}])' \
       "$SETTINGS" > "$SETTINGS.tmp" && mv "$SETTINGS.tmp" "$SETTINGS"
