@@ -51,6 +51,14 @@
 
   boot.initrd.luks.devices."luks-2a9c4cee-d3a3-41ce-9d46-f48a7cf2d703".device = "/dev/disk/by-uuid/2a9c4cee-d3a3-41ce-9d46-f48a7cf2d703";
 
+  # NVMe: skip dm-crypt's work queues (they stall the desktop under heavy I/O) and pass
+  # TRIM through, otherwise fstrim does nothing.
+  boot.initrd.luks.devices."luks-2a9c4cee-d3a3-41ce-9d46-f48a7cf2d703" = { bypassWorkqueues = true; allowDiscards = true; };
+  boot.initrd.luks.devices."luks-a462c7b3-ba91-4767-9091-df2990af5a96" = { bypassWorkqueues = true; allowDiscards = true; };
+
+  # zram only: once it filled, the disk swap behind LUKS froze the machine. No hibernation here.
+  swapDevices = lib.mkForce [ ];
+
   # FW Update
   services.fwupd.enable = true;
   # Fingerprint
