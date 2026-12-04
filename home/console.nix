@@ -39,15 +39,22 @@ in
   };
   programs.fish = {
     enable = true;
-    # Git fetch on enter a git directory
+    # Git fetch on entering a git directory: at most every 10 min per repo
+    # (failures included), detached, and bounded so a dead remote or a
+    # credential prompt can never leave ssh processes piling up.
     interactiveShellInit = ''
-        function __git_fetch_on_cd --on-variable PWD
-        fish -c '
-          if git rev-parse --is-inside-work-tree &>/dev/null
-            git fetch --quiet
-            commandline -f repaint
-          end
-        ' &
+      function __git_fetch_on_cd --on-variable PWD
+        set -l gitdir (command git rev-parse --absolute-git-dir 2>/dev/null); or return
+        set -l stamp $gitdir/fetch-on-cd-stamp
+        if test -e $stamp
+          test (path mtime --relative $stamp) -lt 600; and return
+        end
+        command touch $stamp 2>/dev/null; or return
+        env GIT_TERMINAL_PROMPT=0 \
+          GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=5" \
+          ${pkgs.util-linux}/bin/setsid -f \
+          ${pkgs.coreutils}/bin/timeout -k 2 20 git fetch --quiet \
+          </dev/null >/dev/null 2>&1
       end
       devenv hook fish | source
 

@@ -4,8 +4,9 @@
 # never leave unpushed work stranded on one machine.
 #
 #   status  (default) full report, fetches in the foreground if stale
-#   shell   for shell init: silent when fine, else one line; never blocks on
-#           the network (a stale fetch runs detached in the background)
+#   shell   for shell init: silent when fine, else one line (repeated only
+#           when it changes or every 30 min); never blocks on the network
+#           (a stale fetch runs detached in the background)
 #   notify  for the systemd timer: fetches, then a desktop notification only
 #           when the state changed since the last one
 set -euo pipefail
@@ -14,7 +15,9 @@ REPO="${NIX_CONF_REPO:-$HOME/nix-conf}"
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/nix-conf-sync-check"
 STAMP="$CACHE_DIR/last-fetch"        # "<epoch> ok|fail"
 NOTIFIED="$CACHE_DIR/last-notified"  # state key of the last notification
+SHOWN="$CACHE_DIR/last-shown"        # "<epoch>\n<line>" last printed by shell mode
 LOCK="$CACHE_DIR/lock"               # serialises fetch + fast-forward
+SHELL_REPEAT=1800 # shell mode repeats an unchanged line at most this often
 FETCH_OK_INTERVAL=900
 FETCH_FAIL_BACKOFF=120
 DIRTY_LIST_MAX=10
@@ -335,7 +338,22 @@ age() { # seconds -> "5m ago"
 
 case "$MODE" in
   shell)
-    [ -n "$summary" ] && echo "nix-conf: $summary"
+    # Not in every new terminal/pane: only when the line changed, or again
+    # after SHELL_REPEAT. Back in sync forgets it, so a new problem shows at once.
+    if [ -z "$summary" ]; then
+      rm -f "$SHOWN"
+      exit 0
+    fi
+    shown_time=0
+    shown_summary=""
+    if [ -f "$SHOWN" ]; then
+      { read -r shown_time && read -r shown_summary; } <"$SHOWN" || true
+      [[ "$shown_time" =~ ^[0-9]+$ ]] || shown_time=0
+    fi
+    if [ "$summary" != "$shown_summary" ] || [ $((now - shown_time)) -ge "$SHELL_REPEAT" ]; then
+      echo "nix-conf: $summary"
+      printf '%s\n%s\n' "$now" "$summary" >"$SHOWN" || true
+    fi
     exit 0
     ;;
 
