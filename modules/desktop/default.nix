@@ -120,6 +120,19 @@ in
   nix.daemonCPUSchedPolicy = "idle";
   nix.daemonIOSchedClass = "idle";
 
+  # No containers at boot on desktops. The daemon is socket-activated (first `docker` command),
+  # and on its first start of each boot it stops whatever the restart policies brought back
+  # (kind nodes are `on-failure` and exit non-zero at shutdown, so they always return).
+  # The /run flag keeps later daemon restarts (nixos-rebuild) from stopping running work.
+  virtualisation.docker.enableOnBoot = false;
+  systemd.services.docker.postStart = lib.mkIf config.virtualisation.docker.enable ''
+    if [ ! -e /run/docker-boot-stopped ]; then
+      touch /run/docker-boot-stopped
+      ids=$(${config.virtualisation.docker.package}/bin/docker ps -q) || true
+      [ -z "$ids" ] || ${config.virtualisation.docker.package}/bin/docker stop -t 10 $ids || true
+    fi
+  '';
+
   users.users.liperium = {
     packages = with pkgs; [
       logseq
