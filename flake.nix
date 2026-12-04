@@ -73,7 +73,8 @@
   };
 
   outputs =
-    { nixpkgs
+    { self
+    , nixpkgs
     , home-manager
     , nixos-hardware
     , catppuccin
@@ -89,6 +90,9 @@
           inherit system;
           specialArgs = { inherit inputs; };
           modules = [ ./hosts/${host} ] ++ extraModules ++ [
+            # `nixos-version --configuration-revision` -> commit (or "<rev>-dirty")
+            # the running system was built from; nix-conf-sync-check compares it.
+            { system.configurationRevision = self.rev or self.dirtyRev or null; }
             home-manager.nixosModules.home-manager
             ({ pkgs, ... }: {
               home-manager = {

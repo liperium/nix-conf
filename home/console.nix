@@ -1,5 +1,8 @@
 { pkgs, ... }:
 
+let
+  nix-conf-sync-check = pkgs.callPackage ../modules/scripts/nix-conf-sync-check.nix { };
+in
 {
   imports = [
     # Everywhere
@@ -24,6 +27,8 @@
     # From default config modules
     #Basic Needs
     vulkan-tools
+    # `nix-conf-sync-check` (status) by hand; `shell` runs in fish init below
+    nix-conf-sync-check
   ];
   #Direnv
   programs.direnv = {
@@ -46,7 +51,8 @@
       end
       devenv hook fish | source
 
-      ${pkgs.callPackage ../modules/scripts/nix-conf-sync-check.nix { }}/bin/nix-conf-sync-check
+      # Silent unless ~/nix-conf needs attention; never blocks on the network.
+      ${nix-conf-sync-check}/bin/nix-conf-sync-check shell
     '';
   };
 }

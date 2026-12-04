@@ -1,5 +1,9 @@
 { pkgs, ... }:
 
+let
+  # Same derivation as the one console.nix puts on PATH.
+  nix-conf-sync-check = pkgs.callPackage ../../modules/scripts/nix-conf-sync-check.nix { };
+in
 {
   # KDE polkit agent: starts PAM immediately and shows its info messages, so
   # fprintd ("Place your finger...") works on frigate. QT_QPA_PLATFORMTHEME=kde
@@ -18,12 +22,30 @@
     Install.WantedBy = [ "graphical-session.target" ];
   };
 
+  # Desktop notification when ~/nix-conf drifts from origin or the running
+  # system needs a rebuild (only on state changes). Runs after noctalia, which
+  # owns org.freedesktop.Notifications and reports ready only once it does.
   systemd.user.services.nix-conf-sync-check = {
-    Unit.Description = "Check nix-conf git sync status";
+    Unit = {
+      Description = "Check nix-conf git sync status";
+      After = [ "graphical-session.target" "noctalia.service" ];
+      PartOf = [ "graphical-session.target" ];
+    };
     Service = {
       Type = "oneshot";
-      ExecStart = "${pkgs.callPackage ../../modules/scripts/nix-conf-sync-check.nix { }}/bin/nix-conf-sync-check notify";
+      ExecStart = "${nix-conf-sync-check}/bin/nix-conf-sync-check notify";
     };
+  };
+  systemd.user.timers.nix-conf-sync-check = {
+    Unit = {
+      Description = "Check nix-conf git sync status periodically";
+      PartOf = [ "graphical-session.target" ];
+    };
+    Timer = {
+      OnActiveSec = "1min";
+      OnUnitActiveSec = "30min";
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
   };
 
   xdg.configFile."niri/config.kdl".text = ''
@@ -112,7 +134,6 @@
     spawn-at-startup "systemctl" "--user" "start" "xembed-sni-proxy"
     spawn-at-startup "systemctl" "--user" "start" "noctalia"
     spawn-at-startup "systemctl" "--user" "start" "hypridle"
-    spawn-at-startup "systemctl" "--user" "start" "nix-conf-sync-check"
     spawn-at-startup "nextcloud" "--background"
     spawn-sh-at-startup "sleep 5 && discord --start-minimized"
     spawn-at-startup "tailscale" "systray"
