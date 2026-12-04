@@ -34,6 +34,13 @@ in
       StateDirectory = "attic-watch-store";
       Restart = "always";
       RestartSec = 60;
+      # Background work: compress/upload only with idle CPU and disk, and don't sit on
+      # RAM (it grew past 1 GB uncapped).
+      Nice = 19;
+      CPUSchedulingPolicy = "idle";
+      IOSchedulingClass = "idle";
+      MemoryHigh = "512M";
+      MemoryMax = "1G";
     };
   };
 }

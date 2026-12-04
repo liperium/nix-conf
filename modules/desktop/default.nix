@@ -86,6 +86,20 @@ in
     "vm.dirty_background_bytes" = 67108864; # 64 MB
   };
 
+  # Out of memory: kill the heaviest cgroup instead of thrashing for minutes. oomd runs by
+  # default but watches nothing until slices are opted in.
+  systemd.oomd = {
+    enableRootSlice = true;
+    enableUserSlices = true;
+  };
+  # MGLRU thrash protection: never evict pages used in the last second; if that can't be
+  # met the kernel OOM-kills rather than freezing the desktop.
+  systemd.tmpfiles.rules = [ "w /sys/kernel/mm/lru_gen/min_ttl_ms - - - - 1000" ];
+
+  # Builds only get CPU and disk the desktop isn't using.
+  nix.daemonCPUSchedPolicy = "idle";
+  nix.daemonIOSchedClass = "idle";
+
   users.users.liperium = {
     packages = with pkgs; [
       logseq
