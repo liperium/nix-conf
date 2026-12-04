@@ -59,6 +59,15 @@
   # zram only: once it filled, the disk swap behind LUKS froze the machine. No hibernation here.
   swapDevices = lib.mkForce [ ];
 
+  # Trial: sched_ext scheduler aimed at interactive latency on hybrid P/E cores.
+  # --autopower follows the power profile (powersave when power-saver kicks in on battery).
+  # Comment out to go back to the kernel's default scheduler.
+  services.scx = {
+    enable = true;
+    scheduler = "scx_lavd";
+    extraArgs = [ "--autopower" ];
+  };
+
   # FW Update
   services.fwupd.enable = true;
   # Fingerprint
