@@ -86,6 +86,13 @@ in
     end
     # Already set when fish starts (tmux, devenv shell): the event won't fire.
     set -q DEVENV_ROOT; and __mx_load
+
+    # Kubernetes: merge every cluster file dropped in ~/.kube (e.g. jura-dev.yaml) with the
+    # default config, so new clusters only need their kubeconfig copied there.
+    # (`set` tolerates globs with no match; other commands would error out.)
+    set -l __kubeconfigs ~/.kube/config ~/.kube/*.yaml ~/.kube/*.yml
+    set -gx KUBECONFIG (string join : $__kubeconfigs)
+    abbr -a k kubectl
   '';
 
   users.users.liperium = {
@@ -100,6 +107,13 @@ in
 
       khronos
       khronosDesktopItem
+
+      # Kubernetes (OVH managed clusters, kubeconfigs in ~/.kube)
+      kubectl
+      kubernetes-helm
+      kubectx # also provides kubens
+      k9s
+      argocd
     ];
   };
 }

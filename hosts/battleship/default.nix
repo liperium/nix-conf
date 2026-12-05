@@ -25,6 +25,15 @@
 
   services.vscode-server.enable = true;
 
+  # Trial: same sched_ext scheduler as frigate, tuned for gaming latency.
+  # --performance instead of --autopower: no battery here, so skip core compaction/power modes.
+  # Comment out to go back to the kernel's default scheduler.
+  services.scx = {
+    enable = true;
+    scheduler = "scx_lavd";
+    extraArgs = [ "--performance" ];
+  };
+
   boot.loader = {
     timeout = 5;
     efi.canTouchEfiVariables = true;
