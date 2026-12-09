@@ -21,6 +21,7 @@
     qalculate-qt
     unstable.discord
     unstable.codex
+    unstable.bitwarden-desktop
     #discord
     deluge-gtk
     #joplin
