@@ -85,11 +85,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1796778371,
-        "narHash": "sha256-37JhqTEX1xWpxsFrXp5flqXx9n+YxeYTMqQWT2pqBNM=",
+        "lastModified": 1796833755,
+        "narHash": "sha256-mXBUt9wSPOKQAVh3vPCsJZ3Olg4qWpTvSr3qR69mRe4=",
         "ref": "refs/heads/master",
-        "rev": "5fe17070d09e098d5cad29e5e753e4d243856fc5",
-        "revCount": 40,
+        "rev": "b3401ea0a54ec7e3def3971154d3234dffb268e0",
+        "revCount": 45,
         "type": "git",
         "url": "ssh://git@proj.mapgears.com/source/evbuildnix.git"
       },
@@ -212,11 +212,11 @@
     "khronos-go": {
       "flake": false,
       "locked": {
-        "lastModified": 1795821586,
-        "narHash": "sha256-2BJpShXoo2KqItsjB8FNafQ5neNpJir5o80FU9LaZCk=",
+        "lastModified": 1796153743,
+        "narHash": "sha256-SBAYgvNa3iOhvVm+A3uwTYonV278+wvNnPr64A4IXwg=",
         "ref": "refs/heads/master",
-        "rev": "9642e951ddd7a06df6113d41c0d28d816c3a6c39",
-        "revCount": 26,
+        "rev": "15f05c799cb12d1794356719bd46e9131be03ff4",
+        "revCount": 28,
         "type": "git",
         "url": "ssh://git@proj.mapgears.com/diffusion/KHRONOSGO/khoronos-go.git"
       },
