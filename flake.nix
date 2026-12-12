@@ -125,6 +125,9 @@
     in
     {
       # `nix run .#update`: flake inputs + digest-pinned container images.
+      # `nix fmt`: nixfmt (RFC 166) over the whole tree.
+      formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt-tree;
+
       apps.${system}.update = {
         type = "app";
         program = "${import ./scripts/update.nix { pkgs = nixpkgs.legacyPackages.${system}; }}/bin/update";
