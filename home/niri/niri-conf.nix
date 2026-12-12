@@ -192,7 +192,7 @@ in
         XF86AudioNext        { spawn "noctalia" "msg" "media" "next"; }
         XF86AudioPrev        { spawn "noctalia" "msg" "media" "previous"; }
         XF86MonBrightnessUp   { spawn "brightnessctl" "s" "+5%"; }
-        XF86MonBrightnessDown { spawn "brightnessctl" "s" "5%-"; }
+        XF86MonBrightnessDown { spawn "brightnessctl" "--min-value=2%" "s" "5%-"; }
 
         // Window management
         Mod+C   { close-window; }
