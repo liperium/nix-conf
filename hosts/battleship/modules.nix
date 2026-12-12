@@ -14,6 +14,7 @@ in
     "${modDir}/hardware/btrfs.nix"
     "${modDir}/hardware/ssd.nix"
     "${modDir}/hardware/dual-boot.nix"
+    "${modDir}/hardware/limine.nix"
     "${modDir}/docker.nix"
     "${modDir}/wireguard.nix"
 

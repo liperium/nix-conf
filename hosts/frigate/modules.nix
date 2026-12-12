@@ -12,6 +12,7 @@ in
 
     # Additional System
     "${modDir}/hardware/ssd.nix"
+    "${modDir}/hardware/limine.nix"
 
     "${modDir}/wireguard.nix"
     "${modDir}/docker.nix"

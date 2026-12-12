@@ -36,20 +36,11 @@
     config.default_sched = "scx_bpfland";
   };
 
+  # Limine itself: modules/hardware/limine.nix.
   boot.loader = {
     timeout = 5;
-    efi.canTouchEfiVariables = true;
-    systemd-boot.enable = false;
 
     limine = {
-      enable = true;
-      efiSupport = true;
-      # Editing entries at boot allows passing init=/bin/sh, i.e. free root.
-      enableEditor = false;
-      # The ESP is only 600M and each generation copies its kernel + initrd
-      # into /boot/limine/kernels, so cap how many are kept.
-      maxGenerations = 5;
-
       style.interface.branding = "battleship";
 
       # Windows sits on its own ESP (nvme0n1p1), which Limine does not

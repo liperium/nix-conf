@@ -45,10 +45,11 @@
     }
   ];
 
-  # Bootloader.
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
-  boot.loader.timeout = 0;
+  # Bootloader: Limine (modules/hardware/limine.nix). No visible menu: quiet hides it, and a
+  # key pressed during the 1s timeout shows it. timeout = 0 would leave no way to reach it,
+  # i.e. no way to boot an older generation.
+  boot.loader.timeout = 1;
+  boot.loader.limine.extraConfig = "quiet: yes";
 
   boot.initrd.luks.devices."luks-2a9c4cee-d3a3-41ce-9d46-f48a7cf2d703".device =
     "/dev/disk/by-uuid/2a9c4cee-d3a3-41ce-9d46-f48a7cf2d703";
