@@ -209,9 +209,11 @@ in
         Mod+E { spawn "sh" "-c" "dolphin"; }
         Mod+S { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
 
-        // Screenshots: region to clipboard / region to file
-        Print { spawn "screenshot-region"; }
-        Shift+Print { spawn "sh" "-c" "mkdir -p ~/Pictures/Screenshots && grim -g \"$(slurp)\" ~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png"; }
+        // Screenshots (noctalia): region -> clipboard / region -> file / annotate / window
+        Print { spawn "noctalia" "msg" "screenshot-region" "--no-save-to-file" "--copy-to-clipboard"; }
+        Shift+Print { spawn "noctalia" "msg" "screenshot-region" "--save-to-file" "--no-copy-to-clipboard"; }
+        Ctrl+Print { spawn "noctalia" "msg" "screenshot-annotate"; }
+        Alt+Print { spawn "noctalia" "msg" "screenshot-window"; }
     }
     debug {
         honor-xdg-activation-with-invalid-serial

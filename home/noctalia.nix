@@ -14,6 +14,13 @@
     # Launched apps get their own systemd unit instead of living in noctalia.service's cgroup,
     # so oomd kills one app, not the shell together with the browser.
     settings.shell.launch_apps_as_systemd_services = true;
+    settings.shell.screenshot = {
+      directory = "~/Pictures/Screenshots";
+      freeze_screen = true;
+      copy_to_clipboard = true;
+      save_to_file = true;
+      # No annotate by default: it would open the editor on every Print. Ctrl+Print annotates.
+    };
     # Native idle (respects Wayland/ScreenSaver idle inhibitors, not MPRIS): dim 3 min,
     # lock 5 min, screens off 5.5 min, suspend 15 min unless audio is playing.
     # Noctalia also locks on logind PrepareForSleep (lockscreen.lock_before_suspend, default on).
@@ -43,15 +50,6 @@
   };
 
   home.packages = with pkgs; [
-    # Screen-Toolkit plugin dependencies
-    grim
-    slurp
-    wl-clipboard
-    #(pkgs.tesseract4.override { enableLanguages = [ "eng" "fra" "spa" ]; })
-    #imagemagick
-    #zbar
-    #translate-shell
-    #wf-recorder
     inputs.ai-usagebar.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 }
