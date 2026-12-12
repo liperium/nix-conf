@@ -22,6 +22,50 @@ in
     Install.WantedBy = [ "graphical-session.target" ];
   };
 
+  # Tray apps as user services ordered after noctalia (owns the tray), replacing
+  # niri spawn-at-startup + "sleep" race hacks. Hooked on xdg-desktop-autostart.target (like
+  # systemd's own XDG autostart units), not graphical-session.target: noctalia is After that
+  # target, so WantedBy it + After noctalia is an ordering cycle and systemd drops the job.
+  systemd.user.services = {
+    noctalia.Unit.Before = [ "xdg-desktop-autostart.target" ];
+    nextcloud-client = {
+      Unit = {
+        Description = "Nextcloud client";
+        After = [ "noctalia.service" ];
+        PartOf = [ "graphical-session.target" ];
+      };
+      Service = {
+        ExecStart = "${pkgs.nextcloud-client}/bin/nextcloud --background";
+        Restart = "on-failure";
+        RestartSec = 5;
+      };
+      Install.WantedBy = [ "xdg-desktop-autostart.target" ];
+    };
+    discord = {
+      Unit = {
+        Description = "Discord";
+        After = [ "noctalia.service" ];
+        PartOf = [ "graphical-session.target" ];
+      };
+      Service.ExecStart = "${pkgs.unstable.discord}/bin/discord --start-minimized";
+      Install.WantedBy = [ "xdg-desktop-autostart.target" ];
+    };
+    # tailscaled comes from the system (modules/desktop/dev/universidad.nix).
+    tailscale-systray = {
+      Unit = {
+        Description = "Tailscale systray";
+        After = [ "noctalia.service" ];
+        PartOf = [ "graphical-session.target" ];
+      };
+      Service = {
+        ExecStart = "/run/current-system/sw/bin/tailscale systray";
+        Restart = "on-failure";
+        RestartSec = 5;
+      };
+      Install.WantedBy = [ "xdg-desktop-autostart.target" ];
+    };
+  };
+
   # Desktop notification when ~/nix-conf drifts from origin or the running
   # system needs a rebuild (only on state changes). Runs after noctalia, which
   # owns org.freedesktop.Notifications and reports ready only once it does.
@@ -136,9 +180,6 @@ in
     spawn-at-startup "gnome-keyring-daemon" "--start" "--components=secrets"
     spawn-at-startup "systemctl" "--user" "start" "xembed-sni-proxy"
     spawn-at-startup "systemctl" "--user" "start" "noctalia"
-    spawn-at-startup "nextcloud" "--background"
-    spawn-sh-at-startup "sleep 5 && discord --start-minimized"
-    spawn-at-startup "tailscale" "systray"
 
     binds {
         // Media keys
