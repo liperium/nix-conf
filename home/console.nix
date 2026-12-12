@@ -30,6 +30,17 @@ in
     # `nix-conf-sync-check` (status) by hand; `shell` runs in fish init below
     nix-conf-sync-check
   ];
+  # lsd: fish aliases ls, ll, la, lt (tree), lla; theme from catppuccin.lsd.
+  # `ll -g` adds the git status column.
+  programs.lsd = {
+    enable = true;
+    settings = {
+      date = "relative";
+      sorting.dir-grouping = "first";
+      # Clickable file names (foot supports OSC 8).
+      hyperlink = "auto";
+    };
+  };
   #Direnv
   programs.direnv = {
     enable = true;
