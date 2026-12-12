@@ -25,13 +25,12 @@
 
   services.vscode-server.enable = true;
 
-  # Trial: same sched_ext scheduler as frigate, tuned for gaming latency.
-  # --performance instead of --autopower: no battery here, so skip core compaction/power modes.
+  # sched_ext: bpfland favours tasks that sleep/wake often (browser, compositor,
+  # terminal, games) over CPU hogs (compilers), so builds don't starve the desktop.
   # Comment out to go back to the kernel's default scheduler.
   services.scx = {
     enable = true;
-    scheduler = "scx_lavd";
-    extraArgs = [ "--performance" ];
+    scheduler = "scx_bpfland";
   };
 
   boot.loader = {

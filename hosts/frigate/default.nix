@@ -67,13 +67,14 @@
   # zram only: once it filled, the disk swap behind LUKS froze the machine. No hibernation here.
   swapDevices = lib.mkForce [ ];
 
-  # Trial: sched_ext scheduler aimed at interactive latency on hybrid P/E cores.
-  # --autopower follows the power profile (powersave when power-saver kicks in on battery).
+  # sched_ext: bpfland favours tasks that sleep/wake often (browser, compositor,
+  # terminal) over CPU hogs (compilers), so builds don't starve the desktop.
+  # Its default --primary-domain=auto follows the active power profile
+  # (slow cores first on power-saver), like lavd's --autopower did.
   # Comment out to go back to the kernel's default scheduler.
   services.scx = {
     enable = true;
-    scheduler = "scx_lavd";
-    extraArgs = [ "--autopower" ];
+    scheduler = "scx_bpfland";
   };
 
   # FW Update
