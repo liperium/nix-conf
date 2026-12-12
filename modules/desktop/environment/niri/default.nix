@@ -138,30 +138,19 @@ in
 
   services.gvfs.enable = true;
 
+  # The nixpkgs niri module already sets the niri portal defaults (gnome+gtk,
+  # Access/Notification = gtk, Secret = gnome-keyring) and adds the gnome portal.
+  # Only the differences live here: Dolphin/KIO picks files, so FileChooser = kde.
+  programs.niri.useNautilus = false; # no Nautilus: the file chooser is the KDE portal
   xdg.portal = {
     enable = true;
     xdgOpenUsePortal = true;
     extraPortals = [
       pkgs.xdg-desktop-portal-gtk
-      pkgs.xdg-desktop-portal-gnome
       pkgs.kdePackages.xdg-desktop-portal-kde
     ];
-    config = {
-      common.default = [ "gnome" ];
-      niri = {
-        default = [
-          "gnome"
-          "gtk"
-        ];
-        "org.freedesktop.impl.portal.Access" = [ "gtk" ];
-        "org.freedesktop.impl.portal.FileChooser" = [ "kde" ];
-        "org.freedesktop.impl.portal.Notification" = [ "gtk" ];
-        "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
-        "org.freedesktop.impl.portal.ScreenCast" = [ "gnome" ];
-        "org.freedesktop.impl.portal.Screenshot" = [ "gnome" ];
-        "org.freedesktop.impl.portal.RemoteDesktop" = [ "gnome" ];
-      };
-    };
+    # mkForce: with useNautilus = false the niri module sets FileChooser = gtk
+    config.niri."org.freedesktop.impl.portal.FileChooser" = lib.mkForce [ "kde" ];
   };
   security.rtkit.enable = true;
   services.pipewire = {
