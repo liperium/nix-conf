@@ -58,53 +58,62 @@ in
     Plugins=audiothumbnail,blenderthumbnail,exrthumbnail,ffmpegthumbs,fontthumbnail,imagethumbnail,jpegthumbnail,kraorathumbnail,svgthumbnail,windowsimagethumbnail,windowsexethumbnail
   '';
 
-  home.file.".local/share/kio/servicemenus/openYaziHere.desktop".text = ''
-    [Desktop Entry]
-    Type=Service
-    ServiceTypes=KonqPopupMenu/Plugin
-    MimeType=inode/directory;
-    Actions=openYaziHere;
-    X-KDE-Priority=TopLevel
+  home.file.".local/share/kio/servicemenus/openYaziHere.desktop" = {
+    executable = true;
+    text = ''
+      [Desktop Entry]
+      Type=Service
+      ServiceTypes=KonqPopupMenu/Plugin
+      MimeType=inode/directory;
+      Actions=openYaziHere;
+      X-KDE-Priority=TopLevel
 
-    [Desktop Action openYaziHere]
-    TryExec=yazi
-    Exec=foot --working-directory %f -e yazi
-    Name=Open Yazi Here
-    Icon=utilities-file-manager
-    Comment=Opens yazi at the current folder
-  '';
+      [Desktop Action openYaziHere]
+      TryExec=yazi
+      Exec=foot --working-directory %f -e yazi
+      Name=Open Yazi Here
+      Icon=utilities-file-manager
+      Comment=Opens yazi at the current folder
+    '';
+  };
 
-  home.file.".local/share/kio/servicemenus/openVSCodeHere.desktop".text = ''
-    [Desktop Entry]
-    Type=Service
-    ServiceTypes=KonqPopupMenu/Plugin
-    MimeType=inode/directory;
-    Actions=openVSCodeHere;
-    X-KDE-Priority=TopLevel
+  home.file.".local/share/kio/servicemenus/openVSCodeHere.desktop" = {
+    executable = true;
+    text = ''
+      [Desktop Entry]
+      Type=Service
+      ServiceTypes=KonqPopupMenu/Plugin
+      MimeType=inode/directory;
+      Actions=openVSCodeHere;
+      X-KDE-Priority=TopLevel
 
-    [Desktop Action openVSCodeHere]
-    TryExec=code
-    Exec=code %f
-    Name=Open VS Code Here
-    Icon=vscode
-    Comment=Opens VS Code at the current folder
-  '';
+      [Desktop Action openVSCodeHere]
+      TryExec=code
+      Exec=code %f
+      Name=Open VS Code Here
+      Icon=vscode
+      Comment=Opens VS Code at the current folder
+    '';
+  };
 
-  home.file.".local/share/kio/servicemenus/openFootHere.desktop".text = ''
-    [Desktop Entry]
-    Type=Service
-    ServiceTypes=KonqPopupMenu/Plugin
-    MimeType=inode/directory;
-    Actions=openFootHere;
-    X-KDE-Priority=TopLevel
+  home.file.".local/share/kio/servicemenus/openFootHere.desktop" = {
+    executable = true;
+    text = ''
+      [Desktop Entry]
+      Type=Service
+      ServiceTypes=KonqPopupMenu/Plugin
+      MimeType=inode/directory;
+      Actions=openFootHere;
+      X-KDE-Priority=TopLevel
 
-    [Desktop Action openFootHere]
-    TryExec=foot
-    Exec=foot --working-directory %f
-    Name=Open Foot Here
-    Icon=utilities-terminal
-    Comment=Opens a terminal at the current folder
-  '';
+      [Desktop Action openFootHere]
+      TryExec=foot
+      Exec=foot --working-directory %f
+      Name=Open Foot Here
+      Icon=utilities-terminal
+      Comment=Opens a terminal at the current folder
+    '';
+  };
 
   xdg.mimeApps.defaultApplications =
     lib.genAttrs [

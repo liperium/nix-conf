@@ -17,6 +17,10 @@ let
     mkdir -p $out/lib/qt-6/plugins/kf6/kded
     ln -s ${pkgs.kdePackages.plasma-workspace}/lib/qt-6/plugins/kf6/kded/soliduiserver.so $out/lib/qt-6/plugins/kf6/kded/
   '';
+  sycocaReset = ''
+    # will be rebuilt automatically
+    rm -fv "''${XDG_CACHE_HOME:-$HOME/.cache}/ksycoca"*
+  '';
 in
 {
   programs.niri = {
@@ -68,6 +72,19 @@ in
     # Electron / Chromium PipeWire capture (Discord, browsers)
     WEBRTC_USE_PIPEWIRE = "1";
     SUDO_ASKPASS = "${guiAskpass}/bin/gui-askpass";
+    # Stops Wine creating wine-extension-* mime handlers that pollute Dolphin's Open With
+    WINEDLLOVERRIDES = "winemenubuilder.exe=d";
+  };
+
+  # Nix store mtimes are fixed, so KDE's ksycoca caches (~/.cache/ksycoca6_*) go
+  # stale after rebuilds and Dolphin misses new apps/service menus. Same hack as
+  # nixpkgs' plasma6 module: drop them on activation and at login; KDE rebuilds them.
+  system.userActivationScripts.rebuildSycoca = sycocaReset;
+  systemd.user.services.nixos-rebuild-sycoca = {
+    description = "Rebuild KDE system configuration cache";
+    wantedBy = [ "graphical-session-pre.target" ];
+    serviceConfig.Type = "oneshot";
+    script = sycocaReset;
   };
 
   programs.ssh.askPassword = "${guiAskpass}/bin/gui-askpass";
