@@ -5,6 +5,21 @@
   inputs,
   ...
 }:
+let
+  # The fish prompt (tide) for every user, applied by programs.fish.interactiveShellInit below.
+  tideConfigure = lib.concatStringsSep " " [
+    "tide configure --auto"
+    "--style=Lean"
+    "--prompt_colors='True color'"
+    "--show_time='24-hour format'"
+    "--lean_prompt_height='Two lines'"
+    "--prompt_connection=Solid"
+    "--prompt_connection_andor_frame_color=Dark"
+    "--prompt_spacing=Compact"
+    "--icons='Many icons'"
+    "--transient=Yes"
+  ];
+in
 {
   nix.settings.experimental-features = [
     "nix-command"
@@ -195,6 +210,16 @@
         "${pkgs.any-nix-shell}/bin/any-nix-shell fish --info-right > $out"
     }
     set fish_greeting # Disables shell greeting
+
+    # tide keeps its config in per-user universal variables, written by `tide configure`; the
+    # Nix package never fires tide's install event, so a user who never ran it (root, a fresh
+    # host) gets a broken prompt. The prompt is defined here instead: every user re-runs
+    # `tide configure` whenever these flags change (hash stored in a universal variable).
+    # Change the prompt by editing the flags; a manual `tide configure` lasts until they change.
+    if test "$__nix_tide_config" != ${builtins.hashString "sha256" tideConfigure}
+      ${tideConfigure} >/dev/null
+      set -U __nix_tide_config ${builtins.hashString "sha256" tideConfigure}
+    end
   '';
   programs.fish.shellAliases = {
     ll = "lsd -l";
