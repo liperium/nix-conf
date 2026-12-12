@@ -1,8 +1,9 @@
-{ lib
-, config
-, pkgs
-, inputs
-, ...
+{
+  lib,
+  config,
+  pkgs,
+  inputs,
+  ...
 }:
 {
   time.timeZone = lib.mkForce "America/Montreal";
@@ -49,12 +50,19 @@
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.timeout = 0;
 
-  boot.initrd.luks.devices."luks-2a9c4cee-d3a3-41ce-9d46-f48a7cf2d703".device = "/dev/disk/by-uuid/2a9c4cee-d3a3-41ce-9d46-f48a7cf2d703";
+  boot.initrd.luks.devices."luks-2a9c4cee-d3a3-41ce-9d46-f48a7cf2d703".device =
+    "/dev/disk/by-uuid/2a9c4cee-d3a3-41ce-9d46-f48a7cf2d703";
 
   # NVMe: skip dm-crypt's work queues (they stall the desktop under heavy I/O) and pass
   # TRIM through, otherwise fstrim does nothing.
-  boot.initrd.luks.devices."luks-2a9c4cee-d3a3-41ce-9d46-f48a7cf2d703" = { bypassWorkqueues = true; allowDiscards = true; };
-  boot.initrd.luks.devices."luks-a462c7b3-ba91-4767-9091-df2990af5a96" = { bypassWorkqueues = true; allowDiscards = true; };
+  boot.initrd.luks.devices."luks-2a9c4cee-d3a3-41ce-9d46-f48a7cf2d703" = {
+    bypassWorkqueues = true;
+    allowDiscards = true;
+  };
+  boot.initrd.luks.devices."luks-a462c7b3-ba91-4767-9091-df2990af5a96" = {
+    bypassWorkqueues = true;
+    allowDiscards = true;
+  };
 
   # zram only: once it filled, the disk swap behind LUKS froze the machine. No hibernation here.
   swapDevices = lib.mkForce [ ];
@@ -74,7 +82,10 @@
   services.fprintd.enable = true;
   # Fingerprint reader under GDM: https://wiki.archlinux.org/title/Fprint
   # adm: was in base as "system76 stuff?", kept here pending a reason to drop it.
-  users.users.liperium.extraGroups = [ "input" "adm" ];
+  users.users.liperium.extraGroups = [
+    "input"
+    "adm"
+  ];
 
   services.displayManager.autoLogin.enable = true;
   services.displayManager.autoLogin.user = "liperium";

@@ -15,7 +15,15 @@
     # Region screenshot -> clipboard, notification "Edit" action opens satty
     (writeShellApplication {
       name = "screenshot-region";
-      runtimeInputs = [ grim slurp wl-clipboard libnotify satty coreutils wayfreeze ];
+      runtimeInputs = [
+        grim
+        slurp
+        wl-clipboard
+        libnotify
+        satty
+        coreutils
+        wayfreeze
+      ];
       text = ''
         wayfreeze &
         freeze=$!

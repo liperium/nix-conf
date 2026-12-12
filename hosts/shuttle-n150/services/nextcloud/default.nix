@@ -1,4 +1,9 @@
-{ pkgs, lib, config, ... }:
+{
+  pkgs,
+  lib,
+  config,
+  ...
+}:
 {
   # Off-site backup (see ../backup; its top-level *.db SQLite files are dumped there).
   shuttle.backup = {
@@ -6,7 +11,10 @@
       "/var/lib/nextcloud"
       "/zfs-data/nextcloud/data/liperium/files/Backups"
     ];
-    units = [ "phpfpm-nextcloud" "nextcloud-cron" ];
+    units = [
+      "phpfpm-nextcloud"
+      "nextcloud-cron"
+    ];
     owners = {
       "/var/lib/nextcloud" = "nextcloud";
       "/zfs-data/nextcloud" = "nextcloud";
@@ -16,7 +24,12 @@
   # Nextcloud config
 
   # OCC commands : sudo -i nextcloud-occ YOUR_OCC_COMMAND
-  services.nginx.virtualHosts."localhost".listen = [{ addr = "127.0.0.1"; port = 8001; }];
+  services.nginx.virtualHosts."localhost".listen = [
+    {
+      addr = "127.0.0.1";
+      port = 8001;
+    }
+  ];
   services.nextcloud = {
     enable = true;
     configureRedis = true;
@@ -26,7 +39,8 @@
         mail
         calendar
         tasks
-        contacts;
+        contacts
+        ;
     };
     hostName = "localhost";
     datadir = "/zfs-data/nextcloud"; # Make sure /zfs-data is mounted as root (systemd stuff), and that ./nextcloud folder is owned by nextcloud
@@ -39,7 +53,10 @@
         "nextcloud.mattysgervais.com"
         "192.168.1.10" # Trust itself/calls from the proxy
       ];
-      trusted_proxies = [ "192.168.1.10" "127.0.0.1" ]; # Needed to accept from proxy
+      trusted_proxies = [
+        "192.168.1.10"
+        "127.0.0.1"
+      ]; # Needed to accept from proxy
       overwriteprotocol = "https"; # Needed to understand comm between proxy
       maxChunkSize = 100000000;
     };
@@ -70,7 +87,6 @@
     format = "binary";
     owner = "nextcloud";
   };
-
 
   shuttle.sites.nextcloud = {
     host = "nextcloud.mattysgervais.com";

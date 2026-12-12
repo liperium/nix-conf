@@ -18,7 +18,10 @@ let
         };
 
         exposure = mkOption {
-          type = types.enum [ "public" "internal" ];
+          type = types.enum [
+            "public"
+            "internal"
+          ];
           description = ''
             public: hosted for outside (behind Cloudflare); Kuma alerts on ntfy.
             internal: *.mur, LAN/WireGuard only; monitored without alerts.
@@ -87,7 +90,10 @@ let
             description = "Name of an icon in homarr-labs/dashboard-icons; sets logo.";
           };
           iconFormat = mkOption {
-            type = types.enum [ "svg" "png" ];
+            type = types.enum [
+              "svg"
+              "png"
+            ];
             default = "svg";
             description = "Which variant of `icon` to use; png only for icons without an svg.";
           };
@@ -129,7 +135,9 @@ let
           extra = mkOption {
             type = types.attrsOf types.anything;
             default = { };
-            example = { slug = "shuttle"; };
+            example = {
+              slug = "shuttle";
+            };
             description = "Extra fields for the tile (smart card settings).";
           };
           proxy = {
@@ -146,7 +154,9 @@ let
             headers = mkOption {
               type = types.attrsOf types.str;
               default = { };
-              example = { X-Api-Key = "{env.SONARR_API_KEY}"; };
+              example = {
+                X-Api-Key = "{env.SONARR_API_KEY}";
+              };
               description = ''
                 Headers Caddy sets on proxied calls; API keys come from
                 homer.env (sops) as {env.*} placeholders, so they never reach

@@ -96,8 +96,14 @@ in
     # The default bridge does not provide inter-container DNS.
     systemd.services.invoice-ninja-network = {
       description = "Create invoice-ninja docker network";
-      after = [ "docker.service" "docker.socket" ];
-      requires = [ "docker.service" "docker.socket" ];
+      after = [
+        "docker.service"
+        "docker.socket"
+      ];
+      requires = [
+        "docker.service"
+        "docker.socket"
+      ];
       wantedBy = [ "multi-user.target" ];
       serviceConfig = {
         Type = "oneshot";
@@ -160,7 +166,10 @@ in
         invoice-ninja-app = {
           image = image;
           autoStart = true;
-          dependsOn = [ "invoice-ninja-mysql" "invoice-ninja-redis" ];
+          dependsOn = [
+            "invoice-ninja-mysql"
+            "invoice-ninja-redis"
+          ];
           environmentFiles = [ secretPath ];
           ports = [ "127.0.0.1:${toString cfg.fastcgiPort}:9000" ];
           volumes = [

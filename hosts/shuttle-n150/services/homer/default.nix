@@ -1,12 +1,29 @@
-{ pkgs, config, lib, ... }:
+{
+  pkgs,
+  config,
+  lib,
+  ...
+}:
 let
   # Sections, in display order. Tiles come from `shuttle.sites.*.homer`
   # (../sites.nix); a site's `homer.group` names one of these.
   groups = [
-    { name = "Media"; icon = "fas fa-photo-film"; }
-    { name = "Cloud & Tools"; icon = "fas fa-toolbox"; }
-    { name = "Downloads"; icon = "fas fa-download"; }
-    { name = "Infra"; icon = "fas fa-server"; }
+    {
+      name = "Media";
+      icon = "fas fa-photo-film";
+    }
+    {
+      name = "Cloud & Tools";
+      icon = "fas fa-toolbox";
+    }
+    {
+      name = "Downloads";
+      icon = "fas fa-download";
+    }
+    {
+      name = "Infra";
+      icon = "fas fa-server";
+    }
   ];
 
   # Tiles that aren't a site declared on this host, per group name, shown
@@ -26,7 +43,16 @@ let
     in
     lib.filterAttrs (_: v: v != null) (
       {
-        inherit (h) name subtitle logo tag tagstyle url target type;
+        inherit (h)
+          name
+          subtitle
+          logo
+          tag
+          tagstyle
+          url
+          target
+          type
+          ;
         icon = if h.logo == null then h.faIcon else null;
       }
       // lib.optionalAttrs (h.proxy.paths != [ ]) {
@@ -41,7 +67,10 @@ let
   siteItems =
     group:
     map toItem (
-      lib.sortOn (s: [ s.homer.order s.homer.name ]) (lib.filter (s: s.homer.group == group) tiles)
+      lib.sortOn (s: [
+        s.homer.order
+        s.homer.name
+      ]) (lib.filter (s: s.homer.group == group) tiles)
     );
 
   # Catppuccin, like the rest of the setup: Mocha for dark, Latte for light,
@@ -98,11 +127,36 @@ let
     connectivityCheck = true;
 
     links = [
-      { name = "Status"; icon = "fas fa-heart-pulse"; url = kumaStatusPage; target = "_blank"; }
-      { name = "nix-conf"; icon = "fab fa-github"; url = "https://github.com/liperium/nix-conf"; target = "_blank"; }
-      { name = "Cloudflare"; icon = "fab fa-cloudflare"; url = "https://dash.cloudflare.com"; target = "_blank"; }
-      { name = "Router"; icon = "fas fa-wifi"; url = "http://192.168.1.254"; target = "_blank"; }
-      { name = "Alerts"; icon = "fas fa-bell"; url = "https://ntfy.sh/${config.shuttle.ntfyTopic}"; target = "_blank"; }
+      {
+        name = "Status";
+        icon = "fas fa-heart-pulse";
+        url = kumaStatusPage;
+        target = "_blank";
+      }
+      {
+        name = "nix-conf";
+        icon = "fab fa-github";
+        url = "https://github.com/liperium/nix-conf";
+        target = "_blank";
+      }
+      {
+        name = "Cloudflare";
+        icon = "fab fa-cloudflare";
+        url = "https://dash.cloudflare.com";
+        target = "_blank";
+      }
+      {
+        name = "Router";
+        icon = "fas fa-wifi";
+        url = "http://192.168.1.254";
+        target = "_blank";
+      }
+      {
+        name = "Alerts";
+        icon = "fas fa-bell";
+        url = "https://ntfy.sh/${config.shuttle.ntfyTopic}";
+        target = "_blank";
+      }
     ];
 
     services = map (g: {
@@ -141,9 +195,7 @@ let
           # here; Caddy would send the dashboard's, which they don't trust.
           header_up X-Forwarded-Host ${s.host}
           header_up -Cookie
-      ${lib.concatStrings (
-        lib.mapAttrsToList (k: v: "    header_up ${k} ${quote v}\n") p.headers
-      )}  }
+      ${lib.concatStrings (lib.mapAttrsToList (k: v: "    header_up ${k} ${quote v}\n") p.headers)}  }
       }
     '';
 in

@@ -5,7 +5,13 @@
 { pkgs }:
 pkgs.writeShellApplication {
   name = "update";
-  runtimeInputs = with pkgs; [ skopeo jq git coreutils nix ];
+  runtimeInputs = with pkgs; [
+    skopeo
+    jq
+    git
+    coreutils
+    nix
+  ];
   text = ''
     root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
     images=$root/hosts/shuttle-n150/images.json

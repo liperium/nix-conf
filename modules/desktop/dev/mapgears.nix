@@ -1,8 +1,9 @@
-{ config
-, pkgs
-, lib
-, inputs
-, ...
+{
+  config,
+  pkgs,
+  lib,
+  inputs,
+  ...
 }:
 
 let
@@ -20,11 +21,14 @@ let
     # The window's Wayland app_id / WM_CLASS, so it groups under this entry.
     startupWMClass = "khronos-go";
     terminal = false;
-    categories = [ "Office" "Utility" ];
+    categories = [
+      "Office"
+      "Utility"
+    ];
   };
 in
 {
-  services.flatpak.enable = true; #Slack
+  services.flatpak.enable = true; # Slack
 
   # Work identity (personal email stays the default) for repos under ~/Programming/MapGears,
   # or anywhere whose remote is a MapGears Phabricator (proj, proj2, ...; ssh or https).
@@ -32,10 +36,12 @@ in
   # sections come after [user] and override it.
   programs.git.config =
     let
-      workIdentity = toString (pkgs.writeText "mapgears.gitconfig" ''
-        [user]
-        	email = mattys.gervais@mapgears.com
-      '');
+      workIdentity = toString (
+        pkgs.writeText "mapgears.gitconfig" ''
+          [user]
+          	email = mattys.gervais@mapgears.com
+        ''
+      );
       conditions = [
         "gitdir:~/Programming/MapGears/"
         "hasconfig:remote.*.url:ssh://git@proj*.mapgears.com/**"
@@ -43,7 +49,13 @@ in
         "hasconfig:remote.*.url:https://proj*.mapgears.com/**"
       ];
     in
-    [ { includeIf = lib.genAttrs conditions (_: { path = workIdentity; }); } ];
+    [
+      {
+        includeIf = lib.genAttrs conditions (_: {
+          path = workIdentity;
+        });
+      }
+    ];
 
   environment.variables.TELEPORT_USER = "mgervais";
   environment.variables.TELEPORT_LOGIN = "mgervais";
@@ -64,8 +76,12 @@ in
 
   programs.fish.interactiveShellInit = ''
     # Read at shell start: sops secrets only exist at runtime, not in the Nix store.
-    test -r ${config.sops.secrets."jenkins-api".path}; and set -gx JENKINS_API (string trim < ${config.sops.secrets."jenkins-api".path})
-    test -r ${config.sops.secrets."clickup-api-token".path}; and set -gx CLICKUP_API_TOKEN (string trim < ${config.sops.secrets."clickup-api-token".path})
+    test -r ${config.sops.secrets."jenkins-api".path}; and set -gx JENKINS_API (string trim < ${
+      config.sops.secrets."jenkins-api".path
+    })
+    test -r ${
+      config.sops.secrets."clickup-api-token".path
+    }; and set -gx CLICKUP_API_TOKEN (string trim < ${config.sops.secrets."clickup-api-token".path})
 
     function tshssh
       set -l nodes (command tsh --proxy=tsh1.mapgears.com ls --format=names)

@@ -11,7 +11,10 @@
   # Fully declarative: the YAML in /var/lib/AdGuardHome is regenerated from
   # this on every start, so changes made in the web UI are lost on restart.
   networking.firewall = {
-    allowedTCPPorts = [ 53 3053 ]; # DNS, web UI
+    allowedTCPPorts = [
+      53
+      3053
+    ]; # DNS, web UI
     allowedUDPPorts = [ 53 ];
   };
 
@@ -132,7 +135,10 @@
       subtitle = "DNS";
       type = "AdGuardHome";
       proxy = {
-        paths = [ "/control/stats" "/control/status" ];
+        paths = [
+          "/control/stats"
+          "/control/status"
+        ];
         # base64 of "admin:<password>"
         headers.Authorization = "Basic {env.ADGUARD_BASIC_AUTH}";
       };

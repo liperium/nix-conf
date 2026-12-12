@@ -73,23 +73,33 @@
   };
 
   outputs =
-    { self
-    , nixpkgs
-    , home-manager
-    , nixos-hardware
-    , catppuccin
-    , sops-nix
-    , vpn-confinement
-    , ...
+    {
+      self,
+      nixpkgs,
+      home-manager,
+      nixos-hardware,
+      catppuccin,
+      sops-nix,
+      vpn-confinement,
+      ...
     }@inputs:
     let
       system = "x86_64-linux";
       # hmImports: home-manager modules for liperium (root always gets home/root.nix)
-      mkHost = { host, extraModules ? [ ], hmImports ? [ ./home/console.nix ] }:
+      mkHost =
+        {
+          host,
+          extraModules ? [ ],
+          hmImports ? [ ./home/console.nix ],
+        }:
         nixpkgs.lib.nixosSystem {
           inherit system;
           specialArgs = { inherit inputs; };
-          modules = [ ./hosts/${host} ] ++ extraModules ++ [
+          modules = [
+            ./hosts/${host}
+          ]
+          ++ extraModules
+          ++ [
             # `nixos-version --configuration-revision` -> commit (or "<rev>-dirty")
             # the running system was built from; nix-conf-sync-check compares it.
             { system.configurationRevision = self.rev or self.dirtyRev or null; }

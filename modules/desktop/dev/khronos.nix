@@ -5,13 +5,14 @@
 # directories are baked in through window.LibDirs instead of LD_LIBRARY_PATH,
 # which would leak into rsync, ssh and the browser. liteBuild = true builds the
 # browser-only flavour.
-{ lib
-, buildGoModule
-, webkitgtk_4_1
-, gtk3
-, glib
-, src
-, liteBuild ? false
+{
+  lib,
+  buildGoModule,
+  webkitgtk_4_1,
+  gtk3,
+  glib,
+  src,
+  liteBuild ? false,
 }:
 
 buildGoModule {
@@ -22,7 +23,18 @@ buildGoModule {
   subPackages = [ "cmd/khronos" ];
   env.CGO_ENABLED = "0";
   tags = lib.optional liteBuild "lite";
-  ldflags = [ "-s" "-w" ] ++ lib.optional (!liteBuild)
-    "-X mapgears.com/khronos/internal/window.LibDirs=${lib.makeLibraryPath [ webkitgtk_4_1 gtk3 glib ]}";
+  ldflags = [
+    "-s"
+    "-w"
+  ]
+  ++
+    lib.optional (!liteBuild)
+      "-X mapgears.com/khronos/internal/window.LibDirs=${
+        lib.makeLibraryPath [
+          webkitgtk_4_1
+          gtk3
+          glib
+        ]
+      }";
   meta.mainProgram = "khronos";
 }

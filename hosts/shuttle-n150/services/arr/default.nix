@@ -1,4 +1,9 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 {
   # Off-site backup (see ../backup). Seerr keeps its state in /var/lib/jellyseerr.
   shuttle.backup = {
@@ -13,7 +18,13 @@
       "/var/lib/*/MediaCover"
       "/var/lib/*/logs"
     ];
-    units = [ "seerr" "sonarr" "radarr" "prowlarr" "bazarr" ];
+    units = [
+      "seerr"
+      "sonarr"
+      "radarr"
+      "prowlarr"
+      "bazarr"
+    ];
     owners = {
       "/var/lib/sonarr" = "sonarr";
       "/var/lib/radarr" = "radarr";
@@ -82,7 +93,12 @@
         subtitle = "Movies";
         type = "Radarr";
         proxy = {
-          paths = [ "/api/v3/health" "/api/v3/queue" "/api/v3/queue/details" "/api/v3/wanted/missing" ];
+          paths = [
+            "/api/v3/health"
+            "/api/v3/queue"
+            "/api/v3/queue/details"
+            "/api/v3/wanted/missing"
+          ];
           headers.X-Api-Key = "{env.RADARR_API_KEY}";
         };
         icon = "radarr";
@@ -100,7 +116,11 @@
         subtitle = "TV Shows";
         type = "Sonarr";
         proxy = {
-          paths = [ "/api/v3/health" "/api/v3/queue" "/api/v3/wanted/missing" ];
+          paths = [
+            "/api/v3/health"
+            "/api/v3/queue"
+            "/api/v3/wanted/missing"
+          ];
           headers.X-Api-Key = "{env.SONARR_API_KEY}";
         };
         icon = "sonarr";

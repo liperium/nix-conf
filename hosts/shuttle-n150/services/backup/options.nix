@@ -20,7 +20,9 @@ in
     sqlite = mkOption {
       type = types.attrsOf types.str;
       default = { };
-      example = { "authelia.sqlite3" = "/var/lib/authelia-main/db.sqlite3"; };
+      example = {
+        "authelia.sqlite3" = "/var/lib/authelia-main/db.sqlite3";
+      };
       description = ''
         Live SQLite databases, dump name => file. Snapshotted with `.backup`
         into the dumps dir before each run and installed back on restore.
@@ -35,7 +37,9 @@ in
     owners = mkOption {
       type = types.attrsOf types.str;
       default = { };
-      example = { "/var/lib/sonarr" = "sonarr"; };
+      example = {
+        "/var/lib/sonarr" = "sonarr";
+      };
       description = "Path => user; the tree is re-owned by name after a restore.";
     };
   };

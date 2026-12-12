@@ -1,7 +1,8 @@
-{ config
-, pkgs
-, lib
-, ...
+{
+  config,
+  pkgs,
+  lib,
+  ...
 }:
 
 {
@@ -18,7 +19,6 @@
       onlyoffice-desktopeditors
       #kdePackages.okular
       #libreoffice-qt
-
 
       # cegep
       gh

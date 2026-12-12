@@ -33,12 +33,12 @@
       peers = [
         # List of allowed peers.
         {
-          # Mattys Mobile          
+          # Mattys Mobile
           publicKey = "MuQSble61+N3axdIV6iqDTcbFQvtLkXRQ1h9R4Pug0s=";
           allowedIPs = [ "10.100.0.2/32" ];
         }
         {
-          # Mattys Laptop 
+          # Mattys Laptop
           publicKey = "H33ZHf7AfxxRFZlHUmidwcf7YinHU3tLWuACl9Ag8iM=";
           allowedIPs = [ "10.100.0.3/32" ];
         }

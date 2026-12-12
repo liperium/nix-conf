@@ -1,4 +1,11 @@
-{ lib, appimageTools, fetchurl, nodejs, writeShellScriptBin, xdg-utils }:
+{
+  lib,
+  appimageTools,
+  fetchurl,
+  nodejs,
+  writeShellScriptBin,
+  xdg-utils,
+}:
 
 let
   # The AppImage's LD_LIBRARY_PATH (bundled glib 2.72) leaks into xdg-open, so
@@ -24,7 +31,12 @@ appimageTools.wrapType2 {
   profile = ''
     export WEBKIT_DISABLE_COMPOSITING_MODE=0
     export WEBKIT_DISABLE_DMABUF_RENDERER=0
-    export PATH="${lib.makeBinPath [ xdg-open nodejs ]}:$PATH"
+    export PATH="${
+      lib.makeBinPath [
+        xdg-open
+        nodejs
+      ]
+    }:$PATH"
   '';
 
   extraPkgs = pkgs: [

@@ -6,7 +6,10 @@
       volume = "/var/lib/docker/volumes/home-assistant/_data";
     in
     {
-      paths = [ volume "/var/lib/matter-server" ];
+      paths = [
+        volume
+        "/var/lib/matter-server"
+      ];
       sqlite = {
         "home-assistant_v2.db" = "${volume}/home-assistant_v2.db";
         "zigbee.db" = "${volume}/zigbee.db";
@@ -18,7 +21,10 @@
         "${volume}/tts"
         "${volume}/deps"
       ];
-      units = [ "docker-homeassistant" "matter-server" ];
+      units = [
+        "docker-homeassistant"
+        "matter-server"
+      ];
     };
 
   # Google Assistant service account, referenced from HA's configuration.yaml
@@ -75,7 +81,11 @@
       icon = "home-assistant";
       type = "HomeAssistant";
       proxy = {
-        paths = [ "/api/" "/api/config" "/api/states" ];
+        paths = [
+          "/api/"
+          "/api/config"
+          "/api/states"
+        ];
         # Long-lived access token (profile > Security).
         headers.Authorization = "Bearer {env.HASS_TOKEN}";
       };

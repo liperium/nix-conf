@@ -1,4 +1,9 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 # Off-site backups of app configs + selected data to Backblaze B2 with restic.
 # Encrypted client-side; repo password + B2 keys live in sops (restic.yaml).
 #
@@ -42,8 +47,16 @@ let
 
   restoreScript = pkgs.writeShellApplication {
     name = "restic-restore-offsite";
-    runtimeInputs = with pkgs; [ coreutils gnugrep gnused findutils systemd docker
-      config.services.postgresql.package util-linux ];
+    runtimeInputs = with pkgs; [
+      coreutils
+      gnugrep
+      gnused
+      findutils
+      systemd
+      docker
+      config.services.postgresql.package
+      util-linux
+    ];
     text = ''
       # Restore the latest off-site snapshot onto this machine. See RESTORE.md.
       #   restic-restore-offsite [--snapshot ID] [--immich-sample N] [--yes]
@@ -89,15 +102,17 @@ let
 
       dumps=${dumps}
       step "SQLite databases"
-      ${lib.concatStringsSep "\n" (lib.mapAttrsToList (name: dest: ''
-        if [ -f "$dumps/${name}" ]; then
-          rm -f "${dest}" "${dest}-wal" "${dest}-shm"
-          install -D -m 600 "$dumps/${name}" "${dest}"
-          # Same owner as its folder (e.g. DynamicUser services can't open root-owned files).
-          chown --reference="$(dirname "${dest}")" "${dest}"
-          echo "  ${dest}"
-        fi
-      '') cfg.sqlite)}
+      ${lib.concatStringsSep "\n" (
+        lib.mapAttrsToList (name: dest: ''
+          if [ -f "$dumps/${name}" ]; then
+            rm -f "${dest}" "${dest}-wal" "${dest}-shm"
+            install -D -m 600 "$dumps/${name}" "${dest}"
+            # Same owner as its folder (e.g. DynamicUser services can't open root-owned files).
+            chown --reference="$(dirname "${dest}")" "${dest}"
+            echo "  ${dest}"
+          fi
+        '') cfg.sqlite
+      )}
       for f in "$dumps"/nextcloud-*.db; do
         [ -f "$f" ] || continue
         dest=/zfs-data/nextcloud/data/''${f##*/nextcloud-}
@@ -140,11 +155,13 @@ let
       done
 
       step "Ownership"
-      ${lib.concatStringsSep "\n" (lib.mapAttrsToList (dir: user: ''
-        if [ -d "${dir}" ] && id -u ${user} >/dev/null 2>&1; then
-          chown -R ${user}:"$(id -gn ${user})" "${dir}"; echo "  ${dir} -> ${user}"
-        fi
-      '') cfg.owners)}
+      ${lib.concatStringsSep "\n" (
+        lib.mapAttrsToList (dir: user: ''
+          if [ -d "${dir}" ] && id -u ${user} >/dev/null 2>&1; then
+            chown -R ${user}:"$(id -gn ${user})" "${dir}"; echo "  ${dir} -> ${user}"
+          fi
+        '') cfg.owners
+      )}
       rm -rf "$dumps"
 
       step "Starting apps"
@@ -185,17 +202,27 @@ in
     environmentFile = config.sops.secrets."restic/env".path;
 
     # Per-service entries come from shuttle.backup; these are the global ones.
-    paths = lib.sort lib.lessThan (lib.unique ([
-      dumps
-      gameWorlds
-      "/var/lib/private" # DynamicUser services (generic; per-service excludes below)
-      "/zfs-data/apps" # container/app data (per-service excludes below)
-    ] ++ cfg.paths));
+    paths = lib.sort lib.lessThan (
+      lib.unique (
+        [
+          dumps
+          gameWorlds
+          "/var/lib/private" # DynamicUser services (generic; per-service excludes below)
+          "/zfs-data/apps" # container/app data (per-service excludes below)
+        ]
+        ++ cfg.paths
+      )
+    );
 
-    exclude = lib.sort lib.lessThan (lib.unique (cfg.exclude ++ [
-      "*.log"
-      "*.log.*"
-    ]));
+    exclude = lib.sort lib.lessThan (
+      lib.unique (
+        cfg.exclude
+        ++ [
+          "*.log"
+          "*.log.*"
+        ]
+      )
+    );
 
     # (Nextcloud's top-level *.db files are a glob, so they are dumped here, not via
     # shuttle.backup.sqlite.)
@@ -204,9 +231,11 @@ in
       rm -rf ${dumps}
       install -d -m 700 ${dumps}
 
-      ${lib.concatStringsSep "\n" (lib.mapAttrsToList (name: src: ''
-        if [ -f "${src}" ]; then ${sqlite} "${src}" ".backup '${dumps}/${name}'"; fi
-      '') cfg.sqlite)}
+      ${lib.concatStringsSep "\n" (
+        lib.mapAttrsToList (name: src: ''
+          if [ -f "${src}" ]; then ${sqlite} "${src}" ".backup '${dumps}/${name}'"; fi
+        '') cfg.sqlite
+      )}
 
       # Nextcloud uses SQLite too; its DB file sits at the top of the data dir.
       for db in /zfs-data/nextcloud/data/*.db; do
@@ -273,7 +302,10 @@ in
   # Weekly: apply retention (7 daily, 4 weekly, 6 monthly) and verify the repo.
   systemd.services.restic-maintenance-offsite = {
     description = "Prune and check the off-site restic repository";
-    after = [ "network-online.target" "restic-backups-offsite.service" ];
+    after = [
+      "network-online.target"
+      "restic-backups-offsite.service"
+    ];
     wants = [ "network-online.target" ];
     serviceConfig = {
       Type = "oneshot";
@@ -302,5 +334,8 @@ in
 
   # `restic-offsite <cmd>` wrapper with the repo + credentials preloaded.
   # `restic-restore-offsite`: disaster-recovery restore, see ./RESTORE.md.
-  environment.systemPackages = [ resticOffsite restoreScript ];
+  environment.systemPackages = [
+    resticOffsite
+    restoreScript
+  ];
 }

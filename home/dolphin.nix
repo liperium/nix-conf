@@ -152,25 +152,46 @@ in
     widgetStyle=kvantum
 
     [Colors:Window]
-    ${foregrounds { normal = base; alternate = mantle; }}
+    ${foregrounds {
+      normal = base;
+      alternate = mantle;
+    }}
 
     [Colors:View]
-    ${foregrounds { normal = mantle; alternate = base; }}
+    ${foregrounds {
+      normal = mantle;
+      alternate = base;
+    }}
 
     [Colors:Button]
-    ${foregrounds { normal = surface0; alternate = surface1; }}
+    ${foregrounds {
+      normal = surface0;
+      alternate = surface1;
+    }}
 
     [Colors:Tooltip]
-    ${foregrounds { normal = mantle; alternate = base; }}
+    ${foregrounds {
+      normal = mantle;
+      alternate = base;
+    }}
 
     [Colors:Complementary]
-    ${foregrounds { normal = crust; alternate = mantle; }}
+    ${foregrounds {
+      normal = crust;
+      alternate = mantle;
+    }}
 
     [Colors:Header]
-    ${foregrounds { normal = mantle; alternate = crust; }}
+    ${foregrounds {
+      normal = mantle;
+      alternate = crust;
+    }}
 
     [Colors:Header][Inactive]
-    ${foregrounds { normal = crust; alternate = mantle; }}
+    ${foregrounds {
+      normal = crust;
+      alternate = mantle;
+    }}
 
     [Colors:Selection]
     BackgroundNormal=${accent}

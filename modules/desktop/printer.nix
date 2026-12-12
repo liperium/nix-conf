@@ -1,5 +1,9 @@
-{ config, pkgs, lib, ... }:
-
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 {
   hardware.sane.enable = true;
@@ -11,7 +15,10 @@
     kdePackages.skanlite
   ];
 
-  users.users.liperium.extraGroups = [ "scanner" "lp" ];
+  users.users.liperium.extraGroups = [
+    "scanner"
+    "lp"
+  ];
 
   # Individual Printer config
   systemd.services.ensure-printers = {

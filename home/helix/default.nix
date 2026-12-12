@@ -18,7 +18,7 @@
     rust-analyzer
     bash-language-server
     gopls
-    taplo #toml
+    taplo # toml
     yaml-language-server
 
     # Formatters

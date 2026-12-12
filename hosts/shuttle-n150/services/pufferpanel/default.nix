@@ -31,30 +31,39 @@
   users.groups.pufferpanel = { };
   services.pufferpanel = {
     enable = true;
-    extraPackages = with pkgs; [ bash curl gawk gnutar gzip depotdownloader jdk21 ];
+    extraPackages = with pkgs; [
+      bash
+      curl
+      gawk
+      gnutar
+      gzip
+      depotdownloader
+      jdk21
+    ];
     package = pkgs.buildFHSEnv {
       name = "pufferpanel-fhs";
       runScript = lib.getExe pkgs.pufferpanel;
-      targetPkgs = pkgs': with pkgs'; [
-        icu
-        openssl
-        zlib
-        # Valheim
-        libpulseaudio
-        gccNGPackages_15.libatomic
-        steamcmd
-        glibc
-        libgcc
-        SDL2
-        libGL
-        libx11
-        libxcursor
-        libxrandr
-        libxi
-        libxext
-        libxkbcommon
-        dotnet-runtime
-      ];
+      targetPkgs =
+        pkgs': with pkgs'; [
+          icu
+          openssl
+          zlib
+          # Valheim
+          libpulseaudio
+          gccNGPackages_15.libatomic
+          steamcmd
+          glibc
+          libgcc
+          SDL2
+          libGL
+          libx11
+          libxcursor
+          libxrandr
+          libxi
+          libxext
+          libxkbcommon
+          dotnet-runtime
+        ];
     };
     environment = {
       PUFFER_WEB_HOST = ":2556";

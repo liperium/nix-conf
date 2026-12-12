@@ -1,4 +1,10 @@
-{ pkgs, lib, inputs, config, ... }:
+{
+  pkgs,
+  lib,
+  inputs,
+  config,
+  ...
+}:
 # Vhosts come from `shuttle.sites` (see ../sites.nix), declared by each
 # service. Only the shared snippets and the *.mur catch-all live here.
 let
@@ -14,22 +20,27 @@ let
     site:
     "import access_log\n"
     + lib.optionalString (site.exposure == "internal") "import internal_only\n"
-    + (if site.caddyConfig != null then
-      site.caddyConfig
-    else
-      lib.concatStringsSep "\n" (
-        lib.optional site.cloudflareOnly "import cloudflare_security"
-        ++ lib.optional site.auth "import authelia"
-        ++ lib.optional (site.upstream != null) "reverse_proxy ${site.upstream}"
-        ++ lib.optional (site.extraConfig != "") site.extraConfig
-        ++ lib.optional site.dnsChallenge ''
-          tls {
-            dns cloudflare {env.CF_API_TOKEN}
-          }''
-      ));
+    + (
+      if site.caddyConfig != null then
+        site.caddyConfig
+      else
+        lib.concatStringsSep "\n" (
+          lib.optional site.cloudflareOnly "import cloudflare_security"
+          ++ lib.optional site.auth "import authelia"
+          ++ lib.optional (site.upstream != null) "reverse_proxy ${site.upstream}"
+          ++ lib.optional (site.extraConfig != "") site.extraConfig
+          ++ lib.optional site.dnsChallenge ''
+            tls {
+              dns cloudflare {env.CF_API_TOKEN}
+            }''
+        )
+    );
 in
 {
-  networking.firewall.allowedTCPPorts = [ 80 443 ];
+  networking.firewall.allowedTCPPorts = [
+    80
+    443
+  ];
 
   services.caddy = {
     enable = true;

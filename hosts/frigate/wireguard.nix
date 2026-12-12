@@ -2,7 +2,12 @@
 let
   wgBootstrap = pkgs.writeShellApplication {
     name = "wg-bootstrap";
-    runtimeInputs = with pkgs; [ networkmanager wireguard-tools tailscale iputils ];
+    runtimeInputs = with pkgs; [
+      networkmanager
+      wireguard-tools
+      tailscale
+      iputils
+    ];
     text = ''
       SCHOOL_WIFI="Cegep-Public"
       HOTSPOT="Mattys's P7"
@@ -153,5 +158,8 @@ in
     ];
   };
 
-  environment.systemPackages = [ wgBootstrap wgTeardown ];
+  environment.systemPackages = [
+    wgBootstrap
+    wgTeardown
+  ];
 }

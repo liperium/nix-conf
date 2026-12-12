@@ -5,22 +5,21 @@
 { config, pkgs, ... }:
 
 {
-  imports =
-    [
-      ./hardware-configuration.nix
-      ./modules.nix
-      ./services
-      ./security.nix
-      ./network.nix
-      ./memory.nix
-      ./reliability.nix
-    ];
+  imports = [
+    ./hardware-configuration.nix
+    ./modules.nix
+    ./services
+    ./security.nix
+    ./network.nix
+    ./memory.nix
+    ./reliability.nix
+  ];
 
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  hardware.enableAllFirmware = true; #https://wiki.nixos.org/wiki/Jellyfin n100? 
+  hardware.enableAllFirmware = true; # https://wiki.nixos.org/wiki/Jellyfin n100?
 
   networking = {
     hostName = "shuttle-n150";
@@ -44,7 +43,7 @@
     # };
   };
 
-  # ZFS 
+  # ZFS
   # basics
   boot.supportedFilesystems = [ "zfs" ];
   boot.zfs.forceImportRoot = false;
@@ -52,10 +51,9 @@
   # Config
   boot.zfs.extraPools = [ "zfs-data" ];
   services.zfs.autoScrub.enable = true;
-  services.zfs.zed.settings =
-    {
-      ZED_NTFY_TOPIC = config.shuttle.ntfyTopic;
-    };
+  services.zfs.zed.settings = {
+    ZED_NTFY_TOPIC = config.shuttle.ntfyTopic;
+  };
 
   # Hardware accelleration
   hardware.graphics = {
@@ -64,7 +62,9 @@
       intel-media-driver # For Broadwell (2014) or newer processors. LIBVA_DRIVER_NAME=iHD
     ];
   };
-  environment.sessionVariables = { LIBVA_DRIVER_NAME = "iHD"; };
+  environment.sessionVariables = {
+    LIBVA_DRIVER_NAME = "iHD";
+  };
 
   # Disaster-recovery test VM (only affects `system.build.vm`), see ./dr-vm.nix.
   virtualisation.vmVariant.imports = [ ./dr-vm.nix ];

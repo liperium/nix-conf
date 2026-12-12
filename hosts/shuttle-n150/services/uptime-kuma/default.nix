@@ -1,4 +1,9 @@
-{ lib, pkgs, config, ... }:
+{
+  lib,
+  pkgs,
+  config,
+  ...
+}:
 let
   # Monitors are declarative: one per entry in `shuttle.sites` (../sites.nix)
   # with monitor.enable. kuma-sync (below) rewrites the DB to match on every

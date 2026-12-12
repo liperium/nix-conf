@@ -1,8 +1,9 @@
-{ config
-, pkgs
-, lib
-, inputs
-, ...
+{
+  config,
+  pkgs,
+  lib,
+  inputs,
+  ...
 }:
 
 let
@@ -10,7 +11,10 @@ let
   # sits on disk. rbw asks for the master password via pinentry when its vault is locked.
   sopsAgeKey = pkgs.writeShellApplication {
     name = "sops-age-key";
-    runtimeInputs = [ pkgs.rbw pkgs.gnugrep ];
+    runtimeInputs = [
+      pkgs.rbw
+      pkgs.gnugrep
+    ];
     text = ''
       # -o: take the key from anywhere in the item (notes, a field, trailing spaces/CR are fine)
       rbw get --full "AGE KEY" | grep -o -m1 -E 'AGE-SECRET-KEY-1[0-9A-Z]{58}'
@@ -34,7 +38,10 @@ in
     layout = "us";
     variant = "alt-intl";
   };
-  nixpkgs.config.permittedInsecurePackages = [ "electron-27.3.11" "electron-39.8.10" ];
+  nixpkgs.config.permittedInsecurePackages = [
+    "electron-27.3.11"
+    "electron-39.8.10"
+  ];
 
   # SSH: the shared user key (~/.ssh/id_ed25519) lives only on the desktops, passphrase-protected,
   # held by GNOME Keyring's gcr-ssh-agent. Shuttle never stores it: hop there with agent forwarding.

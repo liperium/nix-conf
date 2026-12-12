@@ -28,7 +28,10 @@ in
   systemd.user.services.nix-conf-sync-check = {
     Unit = {
       Description = "Check nix-conf git sync status";
-      After = [ "graphical-session.target" "noctalia.service" ];
+      After = [
+        "graphical-session.target"
+        "noctalia.service"
+      ];
       PartOf = [ "graphical-session.target" ];
     };
     Service = {

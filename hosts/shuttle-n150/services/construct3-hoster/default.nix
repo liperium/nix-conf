@@ -1,4 +1,9 @@
-{ config, inputs, pkgs, ... }:
+{
+  config,
+  inputs,
+  pkgs,
+  ...
+}:
 {
   systemd.services.construct3-hoster = {
     description = "Construct3 game hoster";

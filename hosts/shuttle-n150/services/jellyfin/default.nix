@@ -44,7 +44,10 @@
       type = "Emby";
       extra.libraryType = "series";
       proxy = {
-        paths = [ "/System/Info/Public" "/Items/Counts" ];
+        paths = [
+          "/System/Info/Public"
+          "/Items/Counts"
+        ];
         headers = {
           Authorization = ''MediaBrowser Token="{env.JELLYFIN_API_KEY}"'';
           X-Emby-Token = "{env.JELLYFIN_API_KEY}";

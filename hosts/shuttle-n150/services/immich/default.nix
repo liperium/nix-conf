@@ -7,7 +7,10 @@
       "/zfs-data/immich/thumbs"
       "/zfs-data/immich/encoded-video"
     ];
-    units = [ "immich-server" "immich-machine-learning" ];
+    units = [
+      "immich-server"
+      "immich-machine-learning"
+    ];
     owners."/zfs-data/immich" = "immich";
   };
 
@@ -53,7 +56,10 @@
   # Jellyfin and immich *video* transcoding keep full GPU access.
   # systemd.services.immich-machine-learning.serviceConfig.PrivateDevices =
   #   lib.mkForce true;
-  users.users.immich.extraGroups = [ "video" "render" ];
+  users.users.immich.extraGroups = [
+    "video"
+    "render"
+  ];
 
   shuttle.sites.immich = {
     host = "immich.mattysgervais.com";

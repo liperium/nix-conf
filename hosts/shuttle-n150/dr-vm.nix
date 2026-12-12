@@ -46,7 +46,13 @@ in
     cores = 2;
     diskSize = 80 * 1024; # MiB, sparse qcow2 (full restore minus Immich photos is ~37 GiB)
     graphics = false;
-    forwardPorts = [{ from = "host"; host.port = 2222; guest.port = 22; }];
+    forwardPorts = [
+      {
+        from = "host";
+        host.port = 2222;
+        guest.port = 22;
+      }
+    ];
     # The VM has its own SSH host key, which isn't a sops recipient, so it decrypts with the
     # personal age key shared from the desktop running it. The key is written to a tmpfs dir
     # just for the run (see the usage above), never to ~/.config/sops/age.
@@ -65,7 +71,10 @@ in
   # Network guard, active from boot.
   systemd.services.dr-guard = {
     wantedBy = [ "multi-user.target" ];
-    before = [ "network-pre.target" "docker.service" ];
+    before = [
+      "network-pre.target"
+      "docker.service"
+    ];
     wants = [ "network-pre.target" ];
     serviceConfig = {
       Type = "oneshot";
@@ -101,7 +110,10 @@ in
   services.nzbget.enable = off;
   services.ddclient.enable = off;
   services.caddy.enable = off; # no ACME requests for the real domains
-  users.users.caddy = { isSystemUser = true; group = "caddy"; }; # owns caddy.env secret
+  users.users.caddy = {
+    isSystemUser = true;
+    group = "caddy";
+  }; # owns caddy.env secret
   users.groups.caddy = { };
   services.samba.enable = off;
   services.samba-wsdd.enable = off;
@@ -125,5 +137,7 @@ in
 
   # Home Assistant: no network at all (no heat pump, no Hydro-Québec login,
   # no phone notifications), and no Zigbee stick in the VM.
-  virtualisation.oci-containers.containers.homeassistant.extraOptions = lib.mkForce [ "--network=none" ];
+  virtualisation.oci-containers.containers.homeassistant.extraOptions = lib.mkForce [
+    "--network=none"
+  ];
 }

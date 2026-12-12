@@ -1,8 +1,9 @@
-{ config
-, pkgs
-, lib
-, inputs
-, ...
+{
+  config,
+  pkgs,
+  lib,
+  inputs,
+  ...
 }:
 {
   nix.settings.experimental-features = [
@@ -22,8 +23,12 @@
   system.extraDependencies =
     let
       lock = (builtins.fromJSON (builtins.readFile "${inputs.self}/flake.lock")).nodes;
-      isHostSpecific = n:
-        builtins.elem (lock.${lock.root.inputs.${n}}.locked.type or "") [ "git" "path" ];
+      isHostSpecific =
+        n:
+        builtins.elem (lock.${lock.root.inputs.${n}}.locked.type or "") [
+          "git"
+          "path"
+        ];
       public = lib.filterAttrs (n: _: !isHostSpecific n) (removeAttrs inputs [ "self" ]);
       collect = i: [ i.outPath ] ++ lib.concatMap collect (lib.attrValues (i.inputs or { }));
     in
@@ -73,7 +78,10 @@
 
   # Enables microcode updates
   hardware.enableRedistributableFirmware = true;
-  nix.settings.trusted-users = [ "root" "liperium" ];
+  nix.settings.trusted-users = [
+    "root"
+    "liperium"
+  ];
 
   users.users.liperium = {
     isNormalUser = true;

@@ -1,4 +1,11 @@
-{ config, pkgs, lib, inputs, system, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  inputs,
+  system,
+  ...
+}:
 
 let
   # Read-only commands safe to run without a permission prompt, everywhere.
@@ -38,13 +45,21 @@ let
   agentSkillsDir = "${config.home.homeDirectory}/.local/share/claude/agent-skills";
   agentSkillsRepo = "ssh://git@proj.mapgears.com/source/agent-skills.git";
   mapgearsMarketplace = {
-    source = { source = "directory"; path = agentSkillsDir; };
+    source = {
+      source = "directory";
+      path = agentSkillsDir;
+    };
   };
   # Clone/reset the checkout to origin/master, then enable every plugin its marketplace.json
   # lists, so new team plugins show up without touching this file.
   agentSkillsSync = pkgs.writeShellApplication {
     name = "agent-skills-sync";
-    runtimeInputs = [ pkgs.git pkgs.openssh pkgs.jq pkgs.coreutils ];
+    runtimeInputs = [
+      pkgs.git
+      pkgs.openssh
+      pkgs.jq
+      pkgs.coreutils
+    ];
     text = ''
       dir=${lib.escapeShellArg agentSkillsDir}
       # Fail instead of hanging on a passphrase/host-key prompt (no TTY under systemd).
@@ -128,7 +143,11 @@ let
   };
 in
 {
-  home.packages = [ claudeWrapped pkgs.unstable.uv agentSkillsSync ];
+  home.packages = [
+    claudeWrapped
+    pkgs.unstable.uv
+    agentSkillsSync
+  ];
   # Plugin helpers (arc-checkout, phab-queue...) in the user's own shell too, not just Claude's.
   home.sessionPath = [ "${agentSkillsDir}/phabricator/bin" ];
 

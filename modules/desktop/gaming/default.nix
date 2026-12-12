@@ -1,7 +1,8 @@
-{ config
-, pkgs
-, lib
-, ...
+{
+  config,
+  pkgs,
+  lib,
+  ...
 }:
 let
   #protonup-rs = pkgs.callPackage ./protonup-rs/default.nix { };
@@ -60,17 +61,35 @@ in
     settings = {
       manifest.url = "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml";
       roots = [
-        { path = "~/.local/share/Steam"; store = "steam"; }
-        { path = "~/.config/heroic"; store = "heroic"; }
+        {
+          path = "~/.local/share/Steam";
+          store = "steam";
+        }
+        {
+          path = "~/.config/heroic";
+          store = "heroic";
+        }
       ];
       backup.path = "~/Documents/Nextcloud/Games/ludusavi";
       # Skip games Steam Cloud already syncs
-      backup.filter.cloud = { exclude = true; steam = true; };
+      backup.filter.cloud = {
+        exclude = true;
+        steam = true;
+      };
       restore.path = "~/Documents/Nextcloud/Games/ludusavi";
       customGames = [
-        { name = "Starsector"; files = [ "~/.local/share/starsector/saves" "~/.local/share/starsector/mods" ]; }
+        {
+          name = "Starsector";
+          files = [
+            "~/.local/share/starsector/saves"
+            "~/.local/share/starsector/mods"
+          ];
+        }
         # Settings/keybinds/addon SavedVariables only; addons themselves come from WowUp
-        { name = "World of Warcraft"; files = [ "~/Games/battlenet/drive_c/Program Files (x86)/World of Warcraft/_retail_/WTF" ]; }
+        {
+          name = "World of Warcraft";
+          files = [ "~/Games/battlenet/drive_c/Program Files (x86)/World of Warcraft/_retail_/WTF" ];
+        }
       ];
     };
   };
