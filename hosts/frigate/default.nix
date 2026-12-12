@@ -108,7 +108,6 @@
 
   environment.systemPackages = with pkgs; [
     fprintd
-    polkit_gnome
     nvtopPackages.intel
     bluez
     bluez-tools
