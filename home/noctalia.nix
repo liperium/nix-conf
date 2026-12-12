@@ -14,6 +14,31 @@
     # Launched apps get their own systemd unit instead of living in noctalia.service's cgroup,
     # so oomd kills one app, not the shell together with the browser.
     settings.shell.launch_apps_as_systemd_services = true;
+    # Native idle (respects Wayland/ScreenSaver idle inhibitors, not MPRIS): dim 3 min,
+    # lock 5 min, screens off 5.5 min, suspend 15 min unless audio is playing.
+    # Noctalia also locks on logind PrepareForSleep (lockscreen.lock_before_suspend, default on).
+    settings.idle = {
+      # frigate adds a backlight "dim" behavior (hosts/frigate/default.nix).
+      behavior_order = [
+        "lock"
+        "screen-off"
+        "suspend"
+      ];
+      behavior.lock = {
+        timeout = 300;
+        action = "lock";
+      };
+      behavior.screen-off = {
+        timeout = 330;
+        action = "screen_off";
+      };
+      # Music players (Spotify, background tabs) don't inhibit idle, so check MPRIS here.
+      behavior.suspend = {
+        timeout = 900;
+        action = "command";
+        command = "${pkgs.playerctl}/bin/playerctl -a status 2>/dev/null | ${pkgs.gnugrep}/bin/grep -q Playing || ${pkgs.systemd}/bin/systemctl suspend";
+      };
+    };
     package = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
   };
 

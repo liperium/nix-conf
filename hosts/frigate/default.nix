@@ -80,6 +80,19 @@
   services.fwupd.enable = true;
   # Fingerprint
   services.fprintd.enable = true;
+  # noctalia lock screen talks to fprintd over D-Bus itself and authenticates the password via the
+  # `login` PAM service; pam_fprintd there would fight for the sensor. GDM uses autologin and
+  # tty1 is disabled; other TTYs (autovt) still use `login`, password-only now.
+  security.pam.services.login.fprintAuth = false;
+
+  # Dim the backlight before noctalia's idle lock (home/noctalia.nix). Laptop only: desktops have
+  # no backlight, and without -c brightnessctl would grab a keyboard LED instead.
+  home-manager.users.liperium.programs.noctalia.settings.idle.behavior.dim = {
+    timeout = 180;
+    action = "command";
+    command = "${pkgs.brightnessctl}/bin/brightnessctl -c backlight -s set 10%";
+    resume_command = "${pkgs.brightnessctl}/bin/brightnessctl -c backlight -r";
+  };
   # Fingerprint reader under GDM: https://wiki.archlinux.org/title/Fprint
   # adm: was in base as "system76 stuff?", kept here pending a reason to drop it.
   users.users.liperium.extraGroups = [

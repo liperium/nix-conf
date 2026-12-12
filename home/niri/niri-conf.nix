@@ -136,7 +136,6 @@ in
     spawn-at-startup "gnome-keyring-daemon" "--start" "--components=secrets"
     spawn-at-startup "systemctl" "--user" "start" "xembed-sni-proxy"
     spawn-at-startup "systemctl" "--user" "start" "noctalia"
-    spawn-at-startup "systemctl" "--user" "start" "hypridle"
     spawn-at-startup "nextcloud" "--background"
     spawn-sh-at-startup "sleep 5 && discord --start-minimized"
     spawn-at-startup "tailscale" "systray"

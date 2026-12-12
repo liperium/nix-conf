@@ -5,7 +5,6 @@
     ./niri-conf.nix
     ../dolphin.nix
     ../noctalia.nix
-    ../hypridle
   ];
 
   home.packages = with pkgs; [
