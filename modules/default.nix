@@ -185,8 +185,15 @@
 
   # fish is the login shell; bash stays installed, so `bash script.sh` / shebang scripts still work.
   programs.fish.enable = true;
+  # Translate the NixOS shell init to fish at build time instead of replaying it
+  # through bash (foreign-env) on every shell start (~28 ms).
+  programs.fish.useBabelfish = true;
+  # Hook script is static: generate it at build time instead of on every start.
   programs.fish.interactiveShellInit = ''
-    ${pkgs.any-nix-shell}/bin/any-nix-shell fish --info-right | source
+    source ${
+      pkgs.runCommand "any-nix-shell-hook.fish" { }
+        "${pkgs.any-nix-shell}/bin/any-nix-shell fish --info-right > $out"
+    }
     set fish_greeting # Disables shell greeting
   '';
   programs.fish.shellAliases = {

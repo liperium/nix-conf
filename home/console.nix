@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 let
   nix-conf-sync-check = pkgs.callPackage ../modules/scripts/nix-conf-sync-check.nix { };
@@ -36,6 +36,8 @@ in
     nix-direnv.enable = true;
     # No "direnv: export +AR +AS ..." line on every load.
     config.global.hide_env_diff = true;
+    # Hook is sourced from a build-time file in programs.fish below.
+    enableFishIntegration = false;
   };
   programs.fish = {
     enable = true;
@@ -56,7 +58,11 @@ in
           ${pkgs.coreutils}/bin/timeout -k 2 20 git fetch --quiet \
           </dev/null >/dev/null 2>&1
       end
-      devenv hook fish | source
+      # direnv hook generated at build time (HM's integration runs `direnv hook fish` on every start).
+      source ${
+        pkgs.runCommand "direnv-hook.fish" { }
+          "${config.programs.direnv.package}/bin/direnv hook fish > $out"
+      }
 
       # Silent unless ~/nix-conf needs attention; never blocks on the network.
       ${nix-conf-sync-check}/bin/nix-conf-sync-check shell
