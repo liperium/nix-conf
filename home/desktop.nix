@@ -12,6 +12,7 @@
     ./console.nix
 
     # Desktop
+    ./helix/dev.nix
     #./kitty
     #./firefox
   ];
