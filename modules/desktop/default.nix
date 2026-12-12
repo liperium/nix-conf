@@ -148,7 +148,19 @@ in
   environment.systemPackages = [
     (pkgs.callPackage ./tolaria.nix { })
     sopsAgeKey
+    # System-wide (not home.packages) so polkit finds share/polkit-1/actions/com.bitwarden.Bitwarden.policy
+    # in /run/current-system/sw/share; needed for biometric (fingerprint) unlock.
+    pkgs.unstable.bitwarden-desktop
   ];
+
+  # Browser biometric unlock (Zen, Firefox-based): no declarative manifest on purpose. With
+  # "Allow browser integration" on, Bitwarden writes ~/.mozilla/native-messaging-hosts itself
+  # (~/.mozilla exists) at every start; a read-only HM symlink there makes that write throw and
+  # native messaging never starts. It skips Firefox entirely when ~/.mozilla is missing, so make
+  # sure the directory exists.
+  home-manager.users.liperium.home.activation.mozillaDir = ''
+    mkdir -p "$HOME/.mozilla"
+  '';
   #Fonts
   fonts = {
     enableDefaultPackages = true;
