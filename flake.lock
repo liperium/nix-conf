@@ -254,11 +254,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1784437297,
-        "narHash": "sha256-eYgl+piQJ9GNvc9spqMxYuZvhAy0doDJYNn2rNXyiGw=",
+        "lastModified": 1797119141,
+        "narHash": "sha256-grEonrfL3G6kZKWGBBp0+1YuCORzVyvmk7yH98PqGhM=",
         "owner": "liperium",
         "repo": "mtg-card-scraper",
-        "rev": "83094ab2e245e6173f97d7ae230a95ae6d16bd0c",
+        "rev": "0009ff5f4bb25cf35dd5ef46f6d501bcd5ad75d9",
         "type": "github"
       },
       "original": {
@@ -275,11 +275,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1790637515,
-        "narHash": "sha256-/LO7ISpWOd0c23/umhWovZPatYVnTgXdf0XVQwEdFkk=",
+        "lastModified": 1797119143,
+        "narHash": "sha256-eRaYxXe5t3fg7uRN5sZVinZVabfN2H7bQBql6LXP4Q4=",
         "owner": "liperium",
         "repo": "mtg-deck-tool",
-        "rev": "75cb9c5f9115709e3a24a8d30b563bee8328389c",
+        "rev": "9d3b9fbfda673d54f98e52cf1e52623a33b41779",
         "type": "github"
       },
       "original": {
