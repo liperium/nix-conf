@@ -203,7 +203,10 @@ in
         Mod+Shift+7 { move-column-to-workspace 7; }
 
         // Apps
-        Mod+Q { spawn "foot"; }
+        // footclient connects to the foot server; plain foot if the server isn't up.
+        // -N: exit 0 once the window is open (otherwise it returns the shell's exit code
+        // and a failed shell would spawn a second, plain foot).
+        Mod+Q { spawn "sh" "-c" "footclient -N || foot"; }
         Mod+E { spawn "sh" "-c" "dolphin"; }
         Mod+S { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
 
