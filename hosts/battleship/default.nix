@@ -25,12 +25,15 @@
 
   services.vscode-server.enable = true;
 
+  # Bambu Studio (3D printer slicer); flatpak setup lives in modules/desktop/default.nix.
+  services.flatpak.packages = [ "com.bambulab.BambuStudio" ];
+
   # sched_ext: bpfland favours tasks that sleep/wake often (browser, compositor,
   # terminal, games) over CPU hogs (compilers), so builds don't starve the desktop.
   # Comment out to go back to the kernel's default scheduler.
-  services.scx = {
+  services.scx-loader = {
     enable = true;
-    scheduler = "scx_bpfland";
+    config.default_sched = "scx_bpfland";
   };
 
   boot.loader = {

@@ -5,7 +5,7 @@
     # The name is limited to 7 characters
     enable = true;
     wireguardConfigFile = "/run/secrets/qvpn.conf";
-    accessibleFrom = [
+    allowedIngress = [
       "192.168.0.0/16"
       "10.0.0.0/24"
       "127.0.0.1/32"
@@ -23,12 +23,9 @@
         protocol = "tcp";
       }
     ];
-    openVPNPorts = [
-      {
-        port = 48026;
-        protocol = "both"; # BitTorrent uses both TCP and UDP
-      }
-    ];
+    # BitTorrent listen port, opened on the VPN side for both TCP and UDP.
+    vpn.allowedTCPPorts = [ 48026 ];
+    vpn.allowedUDPPorts = [ 48026 ];
   };
   sops.secrets."qvpn.conf" = {
     sopsFile = ../../../../modules/secrets/qvpn.conf;

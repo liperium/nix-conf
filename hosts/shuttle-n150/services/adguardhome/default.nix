@@ -4,6 +4,10 @@
   pkgs,
   ...
 }:
+let
+  # Web UI port. Lives in settings.http.address (services.adguardhome.port is deprecated in 26.11).
+  webPort = 3053;
+in
 {
   # Declared in nix-conf; only history (queries, stats) is left on disk, not backed up.
   shuttle.backup.exclude = [ "/var/lib/private/AdGuardHome" ];
@@ -13,19 +17,18 @@
   networking.firewall = {
     allowedTCPPorts = [
       53
-      3053
+      webPort
     ]; # DNS, web UI
     allowedUDPPorts = [ 53 ];
   };
 
   services.adguardhome = {
     enable = true;
-    port = 3053;
     mutableSettings = false;
     settings = {
       schema_version = 34;
 
-      http.address = "0.0.0.0:3053";
+      http.address = "0.0.0.0:${toString webPort}";
 
       dns = {
         bind_hosts = [ "0.0.0.0" ];
@@ -127,7 +130,7 @@
   shuttle.sites.adguardhome = {
     host = "adguard.mur.mattysgervais.com";
     exposure = "internal";
-    upstream = "127.0.0.1:${toString config.services.adguardhome.port}";
+    upstream = "127.0.0.1:${toString webPort}";
     homer = {
       enable = true;
       group = "Infra";

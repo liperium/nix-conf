@@ -72,9 +72,9 @@
   # Its default --primary-domain=auto follows the active power profile
   # (slow cores first on power-saver), like lavd's --autopower did.
   # Comment out to go back to the kernel's default scheduler.
-  services.scx = {
+  services.scx-loader = {
     enable = true;
-    scheduler = "scx_bpfland";
+    config.default_sched = "scx_bpfland";
   };
 
   # FW Update

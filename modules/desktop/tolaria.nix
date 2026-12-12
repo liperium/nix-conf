@@ -20,7 +20,7 @@ let
     url = "https://github.com/refactoringhq/tolaria/releases/download/v2026-10-13/Tolaria_${version}_amd64.AppImage";
     hash = "sha256-yOtnLOl4qcpHVN5ezYnYT5leBHOV+FfKjGYutTtTong=";
   };
-  contents = appimageTools.extractType2 {
+  contents = appimageTools.extract {
     inherit pname version src;
   };
 in

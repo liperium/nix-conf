@@ -2,12 +2,19 @@
   config,
   pkgs,
   lib,
+  inputs,
   ...
 }:
 let
   #protonup-rs = pkgs.callPackage ./protonup-rs/default.nix { };
 in
 {
+  imports = [ inputs.nix-flatpak.nixosModules.nix-flatpak ];
+  services.flatpak = {
+    enable = true;
+    packages = [ "io.github.Cockatrice.cockatrice" ];
+  };
+
   # Tools
   programs.gamemode.enable = true;
   programs.gamescope.enable = true;

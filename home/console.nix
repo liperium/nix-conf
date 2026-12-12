@@ -18,6 +18,10 @@ in
 
   home.stateVersion = "23.11"; # Please read the comment before changing.
 
+  # The catppuccin module is imported on every host but only themes GUI hosts (desktop.nix
+  # turns it on). Setting autoEnable explicitly silences its "will soon auto enroll" warning.
+  catppuccin.autoEnable = pkgs.lib.mkDefault false;
+
   home.packages = with pkgs; [
     fastfetch
     dconf

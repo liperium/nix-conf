@@ -10,7 +10,9 @@
 let
   caddyPkgs = import inputs.nixpkgs-caddy {
     inherit (pkgs.stdenv.hostPlatform) system;
-    inherit (pkgs) config;
+    # Not all of pkgs.config: options from the newer main nixpkgs (e.g. rewriteURL)
+    # fail type-checking in this older pin.
+    config.allowUnfree = pkgs.config.allowUnfree;
   };
 
   net = config.shuttle.network;

@@ -88,6 +88,8 @@
     enable = true;
     gtk4.theme = null;
   };
+  # catppuccin.cursors fills in home.pointerCursor; turning it on is explicit since HM 26.11.
+  home.pointerCursor.enable = true;
   qt = {
     enable = true;
     platformTheme.name = "qtct";

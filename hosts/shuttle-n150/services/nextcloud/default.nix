@@ -44,10 +44,9 @@
     };
     hostName = "localhost";
     datadir = "/zfs-data/nextcloud"; # Make sure /zfs-data is mounted as root (systemd stuff), and that ./nextcloud folder is owned by nextcloud
-    config = {
-      adminpassFile = "/run/secrets/nextcloud-admin-pass";
-      dbtype = "sqlite";
-    };
+    # No adminpassFile: removed in 26.11, it only seeded the admin at first install.
+    # A new admin is created with `nextcloud-occ user:add`.
+    config.dbtype = "sqlite";
     settings = {
       trusted_domains = [
         "nextcloud.mattysgervais.com"
@@ -82,12 +81,6 @@
       "OC\\Preview\\HEIC"
     ];
   };
-  sops.secrets."nextcloud-admin-pass" = {
-    sopsFile = ../../../../modules/secrets/nextcloud-admin-pass;
-    format = "binary";
-    owner = "nextcloud";
-  };
-
   shuttle.sites.nextcloud = {
     host = "nextcloud.mattysgervais.com";
     exposure = "public";

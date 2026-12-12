@@ -28,7 +28,11 @@ let
   };
 in
 {
-  services.flatpak.enable = true; # Slack
+  imports = [ inputs.nix-flatpak.nixosModules.nix-flatpak ];
+  services.flatpak = {
+    enable = true;
+    packages = [ "com.slack.Slack" ];
+  };
 
   # Work identity (personal email stays the default) for repos under ~/Programming/MapGears,
   # or anywhere whose remote is a MapGears Phabricator (proj, proj2, ...; ssh or https).

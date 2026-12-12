@@ -1,12 +1,12 @@
 {
   inputs = {
     # Nix basics
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-server.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-caddy.url = "github:NixOS/nixpkgs/nixos-26.05";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
@@ -16,6 +16,8 @@
     };
     # Desktop/Customizations
     catppuccin.url = "github:catppuccin/nix";
+    # Declarative Flatpak apps (services.flatpak.packages); has no inputs of its own.
+    nix-flatpak.url = "github:gmodena/nix-flatpak";
 
     noctalia = {
       url = "github:noctalia-dev/noctalia/cachix";

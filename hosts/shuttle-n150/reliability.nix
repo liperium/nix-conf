@@ -29,11 +29,11 @@
 
   # Bound the journal. Previously unbounded, which is how journald ended up
   # writing 33.6 GB in a single 5-day boot.
-  services.journald.extraConfig = ''
-    SystemMaxUse=2G
-    SystemMaxFileSize=128M
-    MaxRetentionSec=1month
-  '';
+  services.journald.settings.Journal = {
+    SystemMaxUse = "2G";
+    SystemMaxFileSize = "128M";
+    MaxRetentionSec = "1month";
+  };
 
   # Jellyseerr's Jellyfin sync fails on every library item, at ~48k lines per
   # boot -- the single largest log producer on the system. This quiets the

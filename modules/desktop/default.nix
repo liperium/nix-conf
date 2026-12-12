@@ -62,7 +62,6 @@ in
       theme = "bgrt";
     };
     consoleLogLevel = 0;
-    initrd.verbose = false;
     kernelParams = [
       "quiet"
       "splash"
@@ -180,7 +179,19 @@ in
     };
   };
 
-  services.flatpak.enable = true; # Slack
+  # Flatpak apps are declared with nix-flatpak's services.flatpak.packages in the module that
+  # needs them (Slack: dev/mapgears.nix, Zotero: dev/universidad.nix, ...). Installed by the
+  # flatpak-managed-install service after boot, not at rebuild; apps removed from the lists are
+  # left installed (uninstallUnmanaged = false).
+  imports = [ inputs.nix-flatpak.nixosModules.nix-flatpak ];
+  services.flatpak = {
+    enable = true;
+    update.auto = {
+      enable = true;
+      onCalendar = "weekly";
+    };
+    packages = [ "rocks.spotifast.Spotifast" ];
+  };
 
   # AppImage support
   programs.appimage.enable = true;
@@ -200,6 +211,5 @@ in
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-    jack.enable = true;
   };
 }
