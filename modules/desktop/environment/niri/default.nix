@@ -61,9 +61,21 @@ in
     })
   ];
 
-  services.displayManager.enable = true;
-  services.displayManager.gdm.enable = true;
-  services.displayManager.defaultSession = "niri";
+  # Login: noctalia-greeter on greetd (no GDM/gnome-shell). Its look (wallpaper, palette,
+  # monitor layout) comes from Noctalia's greeter sync (shell.greeter_sync in home/noctalia.nix),
+  # stored in /var/lib/noctalia-greeter/sync.toml; `settings` below only pins defaults.
+  services.displayManager.noctalia-greeter = {
+    enable = true;
+    # Noctalia's auto-sync runs pkexec on every wallpaper/theme change; no admin prompt for it.
+    passwordlessSyncUsers = [ "liperium" ];
+    settings = {
+      user.default = "liperium";
+      session.default = "Niri"; # Name= of niri's wayland-sessions entry
+      keyboard = {
+        inherit (config.services.xserver.xkb) layout variant;
+      };
+    };
+  };
 
   hardware.graphics.enable = true;
 
@@ -133,8 +145,8 @@ in
 
   security.polkit.enable = true;
   services.gnome.gnome-keyring.enable = true;
-  security.pam.services.greetd.enableGnomeKeyring = true;
-  security.pam.services.gdm.enableGnomeKeyring = true;
+  # The password typed at the greeter unlocks the login keyring (SSH key, app secrets): greetd's
+  # PAM is a substack of `login`, which gets pam_gnome_keyring from gnome-keyring.enable above.
 
   services.gvfs.enable = true;
 

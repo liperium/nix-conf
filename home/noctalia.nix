@@ -14,6 +14,9 @@
     # Launched apps get their own systemd unit instead of living in noctalia.service's cgroup,
     # so oomd kills one app, not the shell together with the browser.
     settings.shell.launch_apps_as_systemd_services = true;
+    # Push wallpaper/palette/monitor layout to noctalia-greeter on every change
+    # (passwordless via services.displayManager.noctalia-greeter.passwordlessSyncUsers).
+    settings.shell.greeter_sync.auto_sync = true;
     settings.shell.screenshot = {
       directory = "~/Pictures/Screenshots";
       freeze_screen = true;

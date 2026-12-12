@@ -82,8 +82,9 @@
   # Fingerprint
   services.fprintd.enable = true;
   # noctalia lock screen talks to fprintd over D-Bus itself and authenticates the password via the
-  # `login` PAM service; pam_fprintd there would fight for the sensor. GDM uses autologin and
-  # tty1 is disabled; other TTYs (autovt) still use `login`, password-only now.
+  # `login` PAM service; pam_fprintd there would fight for the sensor. TTYs and the greeter
+  # (greetd's PAM is a substack of `login`) use it too, so login stays password-only: the
+  # password is what unlocks the keyring, and pam_fprintd would block the greeter's prompt.
   security.pam.services.login.fprintAuth = false;
 
   # Dim the backlight before noctalia's idle lock (home/noctalia.nix). Laptop only: desktops have
@@ -94,17 +95,12 @@
     command = "${pkgs.brightnessctl}/bin/brightnessctl -c backlight -s set 10%";
     resume_command = "${pkgs.brightnessctl}/bin/brightnessctl -c backlight -r";
   };
-  # Fingerprint reader under GDM: https://wiki.archlinux.org/title/Fprint
+  # input: fingerprint reader access, https://wiki.archlinux.org/title/Fprint
   # adm: was in base as "system76 stuff?", kept here pending a reason to drop it.
   users.users.liperium.extraGroups = [
     "input"
     "adm"
   ];
-
-  services.displayManager.autoLogin.enable = true;
-  services.displayManager.autoLogin.user = "liperium";
-  systemd.services."getty@tty1".enable = false;
-  systemd.services."autovt@tty1".enable = false;
 
   environment.systemPackages = with pkgs; [
     fprintd
