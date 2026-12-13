@@ -190,7 +190,6 @@ in
       enable = true;
       onCalendar = "weekly";
     };
-    packages = [ "rocks.spotifast.Spotifast" ];
   };
 
   # AppImage support
