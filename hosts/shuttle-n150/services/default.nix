@@ -6,6 +6,7 @@
     ./caddy
     ./wireguard
     ./nextcloud
+    ./collabora
     ./jellyfin
     ./vpn-namespace
     ./qbittorrent
