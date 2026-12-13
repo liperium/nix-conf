@@ -53,6 +53,12 @@
   };
 
   home.packages = with pkgs; [
-    inputs.ai-usagebar.packages.${pkgs.stdenv.hostPlatform.system}.default
+    # 26.11's cargo setup hook makes -sys crates link system libraries
+    # (LIBSQLITE3_SYS_USE_PKG_CONFIG=1), overriding rusqlite's "bundled" feature, and
+    # upstream's package.nix doesn't provide sqlite: link fails on -lsqlite3 without this.
+    (inputs.ai-usagebar.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
+      nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.pkg-config ];
+      buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.sqlite ];
+    }))
   ];
 }
