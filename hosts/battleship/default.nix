@@ -42,6 +42,8 @@
 
     limine = {
       style.interface.branding = "battleship";
+      # Both monitors are 2560x1440; without this the menu is low-res and upscaled.
+      style.interface.resolution = "2560x1440";
 
       # Windows sits on its own ESP (nvme0n1p1), which Limine does not
       # auto-discover, so chainload its boot manager by partition GUID.
