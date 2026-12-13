@@ -41,7 +41,7 @@
     configureRedis = true;
     package = pkgs.nextcloud35;
     extraApps = {
-      inherit (pkgs.nextcloud33Packages.apps)
+      inherit (pkgs.nextcloud35Packages.apps)
         mail
         calendar
         tasks
