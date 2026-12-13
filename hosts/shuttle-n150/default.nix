@@ -11,6 +11,7 @@
     ./services
     ./security.nix
     ./network.nix
+    ./zfs-data.nix
     ./memory.nix
     ./reliability.nix
   ];

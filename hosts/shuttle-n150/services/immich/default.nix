@@ -14,6 +14,8 @@
     owners."/zfs-data/immich" = "immich";
   };
 
+  shuttle.zfsData.units = [ "immich-server" ];
+
   services.immich = {
     enable = true;
     package = pkgs.unstable.immich;

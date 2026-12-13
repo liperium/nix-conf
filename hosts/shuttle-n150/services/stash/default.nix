@@ -58,6 +58,8 @@ let
   '';
 in
 {
+  shuttle.zfsData.units = [ "stash" ];
+
   # Off-site backup (see ../backup).
   shuttle.backup = {
     paths = [ "/var/lib/stash" ];

@@ -1,5 +1,7 @@
 { ... }:
 {
+  shuttle.zfsData.units = [ "samba-smbd" ];
+
   users.users.marie = {
     isNormalUser = true;
     group = "users";

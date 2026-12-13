@@ -2,6 +2,7 @@
 {
   # Off-site backup: data dir is under /zfs-data/apps (see ../backup).
   shuttle.backup.units = [ "mtg-deck-tool" ];
+  shuttle.zfsData.units = [ "mtg-deck-tool" ];
 
   imports = [ inputs.mtg-deck-tool.nixosModules.default ];
 

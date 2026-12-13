@@ -21,6 +21,12 @@
     };
   };
 
+  shuttle.zfsData.units = [
+    "phpfpm-nextcloud"
+    "nextcloud-setup"
+    "nextcloud-cron"
+  ];
+
   # Nextcloud config
 
   # OCC commands : sudo -i nextcloud-occ YOUR_OCC_COMMAND

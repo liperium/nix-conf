@@ -181,6 +181,8 @@ let
 in
 {
   imports = [ ./options.nix ];
+  # Never snapshot an empty /zfs-data if the pool is missing.
+  shuttle.zfsData.units = [ "restic-backups-offsite" ];
 
   sops.secrets."restic/repository" = {
     sopsFile = ../../../../modules/secrets/restic.yaml;

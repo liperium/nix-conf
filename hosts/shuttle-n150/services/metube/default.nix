@@ -10,6 +10,8 @@ let
   stashGroup = config.services.stash.group;
 in
 {
+  shuttle.zfsData.units = [ "docker-metube" ];
+
   # The image chowns -R its mounts to PUID:PGID on every start, so it must run as
   # the stash group or Stash loses write access. Pinned to the GID NixOS already
   # allocated (was dynamic) so PGID below can reference it.
