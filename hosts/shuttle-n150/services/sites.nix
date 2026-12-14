@@ -45,7 +45,7 @@ let
           type = types.bool;
           default = config.exposure == "public";
           defaultText = lib.literalExpression ''exposure == "public"'';
-          description = "Reject requests that don't come through the Cloudflare proxy (or the LAN).";
+          description = "Reject requests that don't come through the Cloudflare proxy (or the LAN/WireGuard).";
         };
 
         dnsChallenge = mkOption {

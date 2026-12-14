@@ -64,8 +64,10 @@ in
         }
       }
 
+      # LAN and WireGuard clients reach shuttle directly (AdGuard resolves the
+      # public names to serverIp), so they are let through alongside Cloudflare.
       (cloudflare_security) {
-        @disallowed not remote_ip ${net.lanSubnet} ${lib.concatStringsSep " " net.cloudflareRanges}
+        @disallowed not remote_ip ${net.lanSubnet} ${net.wgSubnet} ${lib.concatStringsSep " " net.cloudflareRanges}
         respond @disallowed "Access denied - not using cloudflare proxy" 403
       }
 
