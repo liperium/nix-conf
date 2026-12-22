@@ -65,6 +65,8 @@ in
   environment.variables.TELEPORT_LOGIN = "mgervais";
   environment.variables.TELEPORT_PROXY = "tsh1.mapgears.com";
   environment.variables.JENKINS_USER = "mgervais";
+  # The darcee checkout evouala-worktree makes its worktrees from (agent-skills, devtools).
+  environment.variables.EVOUALA_DEV = "${config.users.users.liperium.home}/Programming/MapGears/darcee";
 
   sops.secrets."jenkins-api" = {
     sopsFile = ../../secrets/jenkins;
