@@ -21,6 +21,10 @@ creation_rules:
   - path_regex: modules/secrets/(attic-push-token|clickup|jenkins)$
     key_groups:
       - age: [*personal, *battleship, *frigate]
+  # Private Claude skills (modules/desktop/dev/claude-skills.nix)
+  - path_regex: modules/secrets/claude-skills/.*$
+    key_groups:
+      - age: [*personal, *battleship, *frigate]
   # Every host: read-only GitHub token for the private flake inputs (nix access-tokens)
   - path_regex: modules/secrets/nix-access-tokens$
     key_groups:

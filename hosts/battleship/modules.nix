@@ -33,6 +33,7 @@ in
     # Desktop Additionals
     "${modDev}"
     (modDev + "/mapgears.nix")
+    (modDev + "/claude-skills.nix")
     "${modDev}/universidad.nix"
   ];
 }
