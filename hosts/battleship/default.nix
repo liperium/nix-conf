@@ -55,6 +55,40 @@
     };
   };
 
+  # Noctalia session menu with a "Reboot to Windows" button (script: modules/hardware/dual-boot.nix).
+  # Setting `actions` replaces noctalia's default list, so the defaults are repeated here.
+  home-manager.users.liperium.programs.noctalia.settings.shell.session.actions = [
+    {
+      action = "lock";
+      shortcut = "1";
+    }
+    {
+      action = "logout";
+      shortcut = "2";
+    }
+    {
+      action = "lock_and_suspend";
+      shortcut = "3";
+    }
+    {
+      action = "reboot";
+      shortcut = "4";
+    }
+    {
+      action = "command";
+      label = "Reboot to Windows";
+      glyph = "brand-windows";
+      # pkexec: password prompt through the polkit agent (home/niri/niri-conf.nix).
+      command = "/run/wrappers/bin/pkexec /run/current-system/sw/bin/reboot-to-windows";
+      shortcut = "5";
+    }
+    {
+      action = "shutdown";
+      variant = "destructive";
+      shortcut = "6";
+    }
+  ];
+
   # ROCM
   # nixpkgs.config.rocmSupport = true;
   # systemd.tmpfiles.rules =
