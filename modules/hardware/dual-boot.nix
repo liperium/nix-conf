@@ -54,9 +54,8 @@ let
     desktopName = "Reboot to Windows";
     comment = "Reboot into Windows";
     icon = "system-reboot";
-    # The store's pkexec cannot be setuid (Nix store bans setuid bits) and exits
-    # with "pkexec must be setuid root". The real one is the security.wrappers copy.
-    exec = "/run/wrappers/bin/pkexec ${lib.getExe rebootToWindows}";
+    # Passwordless through the sudo rule below, which matches this exact path.
+    exec = "/run/wrappers/bin/sudo -n /run/current-system/sw/bin/reboot-to-windows";
     terminal = false;
     categories = [ "System" ];
   };
@@ -73,4 +72,18 @@ in
         rebootToWindows
         rebootToWindowsDesktopItem
       ];
+
+  # No password for this one script: it is read-only in the store, ignores its arguments,
+  # and only does what the bootloader menu already lets anyone at the keyboard do.
+  security.sudo.extraRules = [
+    {
+      users = [ "liperium" ];
+      commands = [
+        {
+          command = "/run/current-system/sw/bin/reboot-to-windows";
+          options = [ "NOPASSWD" ];
+        }
+      ];
+    }
+  ];
 }

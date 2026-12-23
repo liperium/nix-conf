@@ -78,8 +78,9 @@
       action = "command";
       label = "Reboot to Windows";
       glyph = "brand-windows";
-      # pkexec: password prompt through the polkit agent (home/niri/niri-conf.nix).
-      command = "/run/wrappers/bin/pkexec /run/current-system/sw/bin/reboot-to-windows";
+      # Passwordless sudo rule: modules/hardware/dual-boot.nix. The countdown guards against misclicks.
+      command = "/run/wrappers/bin/sudo -n /run/current-system/sw/bin/reboot-to-windows";
+      countdown_seconds = 5;
       shortcut = "5";
     }
     {
