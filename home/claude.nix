@@ -149,7 +149,9 @@ let
 
     Every note or doc the user asks for goes in `~/Documents/Notes` (a tolaria vault), never in
     `~/Documents/Nextcloud/MapGears`. Start each note with YAML frontmatter (`type: Reference`,
-    `status: Reference`, `belongs_to: "[[MapGears]]"`), then a `# <Title>` line. For the Python 3.14
+    `status: Reference`, and `belongs_to`), then a `# <Title>` line. Set `belongs_to` by subject:
+    `"[[MapGears]]"` for MapGears work, `"[[Doctorat]]"` for PhD work (papers, experiments, speech
+    research); for anything else, use the value similar notes in the vault have. For the Python 3.14
     migration, `tracking-python.md` (state), `tracking-python-log.md` (history) and `workflow-python314.md` in
     that folder are canonical; the
     Nextcloud copies are stale.
