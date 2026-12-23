@@ -124,7 +124,6 @@ in
   services.jellyfin.enable = off;
   services.stash.enable = off;
   services.pufferpanel.enable = off;
-  services.stirling-pdf.enable = off;
   services.immich.machine-learning.enable = off;
   services.sonarr.enable = off;
   services.radarr.enable = off;

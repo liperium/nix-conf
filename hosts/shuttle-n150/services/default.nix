@@ -27,7 +27,7 @@
     ./arr
     ./immich
     ./samba
-    ./stirling-pdf
+    ./bentopdf
     ./convertx
     ./pufferpanel
     ./stash
