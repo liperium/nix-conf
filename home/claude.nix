@@ -50,6 +50,12 @@ let
       path = agentSkillsDir;
     };
   };
+  agentSkillsStamp = "${config.home.homeDirectory}/.local/state/agent-skills-sync/last-success";
+  # Succeeds only if the git server answers. Offline (no wifi, VPN down...) is not a sync problem,
+  # so nothing below warns about it.
+  agentSkillsReachable = pkgs.writeShellScript "agent-skills-reachable" ''
+    ${pkgs.coreutils}/bin/timeout 3 ${pkgs.runtimeShell} -c '</dev/tcp/proj.mapgears.com/22' 2>/dev/null
+  '';
   # Clone/reset the checkout to origin/master, then enable every plugin its marketplace.json
   # lists, so new team plugins show up without touching this file.
   agentSkillsSync = pkgs.writeShellApplication {
@@ -62,6 +68,10 @@ let
     ];
     text = ''
       dir=${lib.escapeShellArg agentSkillsDir}
+      if ! ${agentSkillsReachable}; then
+        echo "proj.mapgears.com unreachable, skipping sync"
+        exit 0
+      fi
       # Fail instead of hanging on a passphrase/host-key prompt (no TTY under systemd).
       export GIT_SSH_COMMAND="ssh -o BatchMode=yes"
       if [ ! -d "$dir/.git" ]; then
@@ -81,8 +91,27 @@ let
       jq --argjson p "$plugins" '.enabledPlugins = ((.enabledPlugins // {}) + $p)' \
         "$settings" > "$settings.tmp"
       if cmp -s "$settings" "$settings.tmp"; then rm "$settings.tmp"; else mv "$settings.tmp" "$settings"; fi
+
+      mkdir -p "$(dirname ${lib.escapeShellArg agentSkillsStamp})"
+      touch ${lib.escapeShellArg agentSkillsStamp}
     '';
   };
+  # Run by systemd when the sync fails. Checks the network again in case it dropped mid-sync.
+  agentSkillsNotify = pkgs.writeShellScript "agent-skills-sync-notify" ''
+    ${agentSkillsReachable} || exit 0
+    ${pkgs.libnotify}/bin/notify-send -a "Claude plugins" "MapGears plugin sync failed" \
+      "Claude keeps using the last synced version. See: journalctl --user -u agent-skills-sync" || true
+  '';
+  # SessionStart hook: warn when the last successful sync is over 3 hours old.
+  agentSkillsStaleHook = pkgs.writeShellScript "claude-agent-skills-stale" ''
+    now=$(${pkgs.coreutils}/bin/date +%s)
+    last=$(${pkgs.coreutils}/bin/stat -c %Y ${lib.escapeShellArg agentSkillsStamp} 2>/dev/null || echo 0)
+    age=$(( (now - last) / 3600 ))
+    [ "$age" -ge 3 ] || exit 0
+    ${agentSkillsReachable} || exit 0
+    if [ "$last" -eq 0 ]; then when="never synced"; else when="last synced ''${age}h ago"; fi
+    echo "{\"systemMessage\":\"MapGears plugins may be outdated ($when). Run agent-skills-sync, then restart Claude.\"}"
+  '';
   staticClaudeMd = pkgs.writeText "claude-md-header" ''
     # User-level Claude Instructions
 
@@ -152,10 +181,20 @@ in
   home.sessionPath = [ "${agentSkillsDir}/phabricator/bin" ];
 
   systemd.user.services.agent-skills-sync = {
-    Unit.Description = "Keep the MapGears agent-skills checkout on origin/master";
+    Unit = {
+      Description = "Keep the MapGears agent-skills checkout on origin/master";
+      OnFailure = [ "agent-skills-sync-notify.service" ];
+    };
     Service = {
       Type = "oneshot";
       ExecStart = "${agentSkillsSync}/bin/agent-skills-sync";
+    };
+  };
+  systemd.user.services.agent-skills-sync-notify = {
+    Unit.Description = "Notify that the agent-skills sync failed";
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${agentSkillsNotify}";
     };
   };
   systemd.user.timers.agent-skills-sync = {
@@ -188,7 +227,9 @@ in
        | .permissions.ask = ((.permissions.ask // []) + $ask | unique)
        | .extraKnownMarketplaces.mapgears = $mkt
        | .hooks.PreToolUse = ([(.hooks.PreToolUse // [])[] | select(tostring | test("claude-ask-tsh|claude-guard-jenkins") | not)]
-           + [{matcher: "Bash", hooks: [{type: "command", command: "${askTshHook}"}]}])' \
+           + [{matcher: "Bash", hooks: [{type: "command", command: "${askTshHook}"}]}])
+       | .hooks.SessionStart = ([(.hooks.SessionStart // [])[] | select(tostring | test("claude-agent-skills-stale") | not)]
+           + [{matcher: "startup|resume", hooks: [{type: "command", command: "${agentSkillsStaleHook}", timeout: 10}]}])' \
       "$SETTINGS" > "$SETTINGS.tmp" && mv "$SETTINGS.tmp" "$SETTINGS"
   '';
 }
