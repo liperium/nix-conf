@@ -85,11 +85,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1797910700,
-        "narHash": "sha256-iG4eiFkcwN9nOfPVDvE/63t6V1TWbhEHVJCPvJNmhsA=",
+        "lastModified": 1797985675,
+        "narHash": "sha256-OgXvevWiIyIL+tZyOm3/x4F2ecnq76v1I7mkCsXDdfU=",
         "ref": "refs/heads/master",
-        "rev": "0ef5a2944c1f86ad9fef24b2acc0d40c0c30f139",
-        "revCount": 60,
+        "rev": "d0fe9285dff0ace859bf5fc262917319a3c6277b",
+        "revCount": 63,
         "type": "git",
         "url": "ssh://git@proj.mapgears.com/source/evbuildnix.git"
       },
