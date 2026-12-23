@@ -55,7 +55,8 @@
     };
     vscode-server.url = "github:nix-community/nixos-vscode-server";
     # Mapgears (private, desktop app, not a flake itself)
-    evbuildnix.url = "git+ssh://git@proj.mapgears.com/source/evbuildnix.git";
+    # evbuild + evtui. The draft branch for now: drop the ref once it is on master.
+    evbuild.url = "git+ssh://git@proj.mapgears.com/source/evbuild.git?ref=feature/unified-evbuild";
     khronos-go = {
       url = "git+ssh://git@proj.mapgears.com/diffusion/KHRONOSGO/khoronos-go.git";
       flake = false;

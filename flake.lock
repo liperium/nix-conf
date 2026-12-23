@@ -80,22 +80,23 @@
         "type": "github"
       }
     },
-    "evbuildnix": {
+    "evbuild": {
       "inputs": {
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1797985675,
-        "narHash": "sha256-OgXvevWiIyIL+tZyOm3/x4F2ecnq76v1I7mkCsXDdfU=",
-        "ref": "refs/heads/master",
-        "rev": "d0fe9285dff0ace859bf5fc262917319a3c6277b",
-        "revCount": 63,
+        "lastModified": 1798058528,
+        "narHash": "sha256-mByTFiTpPBGXmIpgFpaODgrRPpnaQ+UMJ+bF7XybF2M=",
+        "ref": "feature/unified-evbuild",
+        "rev": "ebafd1537516abcac283107cf640cda8f684dedb",
+        "revCount": 200,
         "type": "git",
-        "url": "ssh://git@proj.mapgears.com/source/evbuildnix.git"
+        "url": "ssh://git@proj.mapgears.com/source/evbuild.git"
       },
       "original": {
+        "ref": "feature/unified-evbuild",
         "type": "git",
-        "url": "ssh://git@proj.mapgears.com/source/evbuildnix.git"
+        "url": "ssh://git@proj.mapgears.com/source/evbuild.git"
       }
     },
     "flake-parts": {
@@ -481,7 +482,7 @@
         "catppuccin": "catppuccin",
         "claude-code": "claude-code",
         "construct3-hoster": "construct3-hoster",
-        "evbuildnix": "evbuildnix",
+        "evbuild": "evbuild",
         "home-manager": "home-manager",
         "khronos-go": "khronos-go",
         "ml-production-website": "ml-production-website",

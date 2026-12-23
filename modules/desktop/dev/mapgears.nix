@@ -125,7 +125,7 @@ in
       teleport
       jq # arc-checkout / phab-queue (agent-skills phabricator plugin) need it on PATH
 
-      inputs.evbuildnix.packages.${pkgs.stdenv.hostPlatform.system}.default
+      inputs.evbuild.packages.${pkgs.stdenv.hostPlatform.system}.default
 
       khronos
       khronosDesktopItem
