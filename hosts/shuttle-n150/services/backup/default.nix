@@ -82,7 +82,14 @@ let
 
       step "Stopping apps"
       for u in ${lib.concatStringsSep " " appUnits}; do
-        systemctl stop "$u.service" "$u.timer" 2>/dev/null || true
+        # One at a time: with a unit that doesn't exist (most have no timer),
+        # systemctl refuses the whole command and stops nothing.
+        systemctl stop "$u.timer" 2>/dev/null || true
+        systemctl stop "$u.service" 2>/dev/null || true
+        if systemctl is-active -q "$u.service"; then
+          echo "$u is still running; nothing was restored" >&2
+          exit 1
+        fi
       done
 
       step "Restoring files ($snapshot)"
