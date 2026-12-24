@@ -14,6 +14,7 @@
     ./zfs-data.nix
     ./memory.nix
     ./reliability.nix
+    ./container-logs.nix
   ];
 
   # Bootloader.
