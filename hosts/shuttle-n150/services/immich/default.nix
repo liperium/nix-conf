@@ -27,6 +27,19 @@
     settings.ffmpeg.accel = "qsv";
     settings.ffmpeg.accelDecode = true;
 
+    # "Login with Keycloak" next to the password login. A Keycloak user gets the
+    # existing Immich account with the same email (linked on first login); without
+    # one they are refused, so accounts are still created in Immich.
+    settings.passwordLogin.enabled = true;
+    settings.oauth = {
+      enabled = true;
+      autoRegister = false;
+      buttonText = "Login with Keycloak";
+      issuerUrl = "https://id.mattysgervais.com/realms/home";
+      clientId = "immich";
+      clientSecret._secret = config.sops.secrets."immich/oauth-client-secret".path;
+    };
+
     # GPU-hang mitigation. The Alder Lake-N iGPU wedges during OpenVINO model
     # compilation and takes the whole box down with it (three hard freezes in
     # August, each with an OpenVINO compile as the last thing logged).
@@ -61,6 +74,18 @@
   users.users.immich.extraGroups = [
     "video"
     "render"
+  ];
+
+  # Same value as in the Keycloak client.
+  sops.secrets."immich/oauth-client-secret" = {
+    sopsFile = ../../../../modules/secrets/immich.yaml;
+    key = "oauth_client_secret";
+    restartUnits = [ "immich-server.service" ];
+  };
+  # It looks the issuer up through Caddy.
+  systemd.services.immich-server.after = [
+    "keycloak.service"
+    "caddy.service"
   ];
 
   shuttle.sites.immich = {
