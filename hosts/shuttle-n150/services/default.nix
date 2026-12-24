@@ -14,7 +14,6 @@
     ./homer
     ./mtg-scraper
     ./mtg-deck-tool
-    ./authelia
     ./keycloak
     ./oauth2-proxy
     ./ml-production-website

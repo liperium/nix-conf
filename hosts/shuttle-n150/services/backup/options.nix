@@ -21,7 +21,7 @@ in
       type = types.attrsOf types.str;
       default = { };
       example = {
-        "authelia.sqlite3" = "/var/lib/authelia-main/db.sqlite3";
+        "zigbee.db" = "/var/lib/docker/volumes/home-assistant/_data/zigbee.db";
       };
       description = ''
         Live SQLite databases, dump name => file. Snapshotted with `.backup`

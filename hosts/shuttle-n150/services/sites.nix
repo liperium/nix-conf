@@ -35,12 +35,6 @@ let
           description = "reverse_proxy target; null for sites that serve files themselves.";
         };
 
-        auth = mkOption {
-          type = types.bool;
-          default = false;
-          description = "Put the site behind Authelia (forward_auth) for non-LAN clients.";
-        };
-
         ssoGroups = mkOption {
           type = types.listOf types.str;
           default = [ ];
@@ -249,10 +243,6 @@ in
           lib.attrValues config.shuttle.sites
         );
         message = "shuttle.sites: homer.proxy.paths needs an upstream (set homer.proxy.upstream).";
-      }
-      {
-        assertion = lib.all (s: !(s.auth && s.ssoGroups != [ ])) (lib.attrValues config.shuttle.sites);
-        message = "shuttle.sites: use either auth (Authelia) or ssoGroups (Keycloak), not both.";
       }
       {
         assertion = dupes hosts == [ ];

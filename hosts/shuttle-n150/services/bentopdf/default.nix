@@ -2,7 +2,7 @@
 let
   # Static site: PDFs are processed in the browser, there is no backend.
   # Not services.bentopdf: it writes its own Caddy vhost, which would bypass
-  # shuttle.sites (Authelia, Cloudflare check, monitor, Homer tile).
+  # shuttle.sites (Keycloak login, Cloudflare check, monitor, Homer tile).
   # Rules follow upstream's nginx.conf.
   staticSite = ''
     root * ${pkgs.bentopdf}

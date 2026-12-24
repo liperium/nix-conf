@@ -84,7 +84,7 @@ The flake pins Nixpkgs 26.05; `pkgs.unstable.*` (nixos-unstable) is available vi
 
 Services are containerized or native NixOS modules. Key services:
 - Caddy (reverse proxy with Cloudflare DNS)
-- Authelia (SSO)
+- Keycloak (SSO; users and clients live in its database, not here), oauth2-proxy
 - Jellyfin, Immich, Stash (media)
 - Sonarr, Radarr, Prowlarr, qBittorrent (downloads, VPN-confined)
 - AdGuardHome, Home Assistant

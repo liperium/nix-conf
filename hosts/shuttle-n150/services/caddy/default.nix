@@ -28,7 +28,6 @@ let
       else
         lib.concatStringsSep "\n" (
           lib.optional site.cloudflareOnly "import cloudflare_security"
-          ++ lib.optional site.auth "import authelia"
           ++ lib.optional (site.ssoGroups != [ ]) "import sso ${lib.concatStringsSep "," site.ssoGroups}"
           ++ lib.optional (site.upstream != null) "reverse_proxy ${site.upstream}"
           ++ lib.optional (site.extraConfig != "") site.extraConfig
@@ -68,14 +67,6 @@ in
       (cloudflare_security) {
         @disallowed not remote_ip ${net.lanSubnet} ${lib.concatStringsSep " " net.cloudflareRanges}
         respond @disallowed "Access denied - not using cloudflare proxy" 403
-      }
-
-      (authelia) {
-        @needs_auth not remote_ip ${net.lanSubnet}
-        forward_auth @needs_auth 127.0.0.1:9091 {
-          uri /api/authz/forward-auth
-          copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
-        }
       }
 
       # Keycloak login through oauth2-proxy. Argument: allowed groups (a,b).

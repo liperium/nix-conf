@@ -48,7 +48,6 @@ sudo restic-offsite restore latest --target /tmp/restore --include /var/lib/unif
 - [ ] Immich: log in, recent photos visible, the timeline loads.
 - [ ] Nextcloud: log in, `backup` folder present (`nextcloud-occ files:scan liperium` if files are missing).
 - [ ] Invoice Ninja: log in, clients and invoices present.
-- [ ] Authelia login works for the proxied apps.
 - [ ] Keycloak: `systemctl is-active keycloak`, then `curl -s localhost:8085/realms/<realm>` answers; the admin
       console lists the users and clients, and a user can log in (with 2FA).
 - [ ] UniFi controller sees the APs (may need a re-adopt if the IP changed).

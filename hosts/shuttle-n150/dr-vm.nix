@@ -42,7 +42,7 @@ let
 in
 {
   virtualisation = {
-    memorySize = 4096;
+    memorySize = 6144;
     cores = 2;
     diskSize = 80 * 1024; # MiB, sparse qcow2 (full restore minus Immich photos is ~37 GiB)
     graphics = false;
@@ -116,12 +116,19 @@ in
   }; # owns caddy.env secret
   users.groups.caddy = { };
   services.oauth2-proxy.enable = off; # needs Keycloak through Caddy
+  # No Caddy in front: log in to the restored Keycloak from the desktop with
+  # `ssh -p 2222 -L 8085:localhost:8085 root@localhost`, then open
+  # http://localhost:8085/realms/home/account (or /admin/).
+  services.keycloak.settings = {
+    hostname = lib.mkForce "http://localhost:8085";
+    hostname-admin = lib.mkForce null;
+  };
   services.samba.enable = off;
   services.samba-wsdd.enable = off;
   services.atticd.enable = off;
   services.mtg-scraper.enable = off;
   services.matter-server.enable = off;
-  # Not under test and too heavy for a 4 GB VM (configs are still restored).
+  # Not under test and too heavy for the VM (configs are still restored).
   services.jellyfin.enable = off;
   services.stash.enable = off;
   services.pufferpanel.enable = off;
