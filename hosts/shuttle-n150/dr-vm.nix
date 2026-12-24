@@ -126,6 +126,14 @@ in
   services.samba.enable = off;
   services.samba-wsdd.enable = off;
   services.atticd.enable = off;
+  # Monitoring: history isn't backed up, so there's nothing to test.
+  services.grafana.enable = off;
+  services.victoriametrics.enable = off;
+  services.victorialogs.enable = off;
+  services.cadvisor.enable = off;
+  services.prometheus.exporters.node.enable = off;
+  services.journald.upload.enable = off;
+  services.vector.enable = off;
   services.mtg-scraper.enable = off;
   services.matter-server.enable = off;
   # Not under test and too heavy for the VM (configs are still restored).

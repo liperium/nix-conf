@@ -29,7 +29,11 @@ let
         lib.concatStringsSep "\n" (
           lib.optional site.cloudflareOnly "import cloudflare_security"
           ++ lib.optional (site.ssoGroups != null) "import sso ${lib.concatStringsSep "," site.ssoGroups}"
-          ++ lib.optional (site.upstream != null) "reverse_proxy ${site.upstream}"
+          ++ lib.optional (site.upstream != null) ''
+            reverse_proxy ${site.upstream} {
+              # Only the verified address: visitors can send this header themselves.
+              header_up X-Forwarded-For {client_ip}
+            }''
           ++ lib.optional (site.extraConfig != "") site.extraConfig
           ++ lib.optional site.dnsChallenge ''
             tls {
@@ -55,11 +59,23 @@ in
     # Caddy's default (INFO) rather than the module's ERROR.
     logFormat = lib.mkForce "level INFO";
 
+    # Behind Cloudflare the connection comes from its proxy: take the visitor's
+    # address from its header, trusted from its ranges only. This sets client_ip;
+    # remote_ip (used by the access rules below) stays the connecting address.
+    globalConfig = ''
+      servers {
+        trusted_proxies static ${lib.concatStringsSep " " net.cloudflareRanges}
+        client_ip_headers Cf-Connecting-Ip
+      }
+    '';
+
     extraConfig = ''
-      # One JSON access log for all sites; fail2ban's caddy-status jail reads it.
+      # One JSON access log for all sites; fail2ban and Vector (../monitoring) read it.
       (access_log) {
         log {
-          output file /var/log/caddy/access.log
+          output file /var/log/caddy/access.log {
+            mode 0640
+          }
           format json
         }
       }
@@ -124,6 +140,14 @@ in
       }
     ) config.shuttle.sites;
   };
+
+  # `mode` above only applies to new files. Created here too: fail2ban refuses to
+  # start without it (new install).
+  systemd.tmpfiles.rules = [
+    "d /var/log/caddy 0755 caddy caddy"
+    "f /var/log/caddy/access.log 0640 caddy caddy"
+    "z /var/log/caddy/access.log 0640 caddy caddy"
+  ];
 
   sops.secrets."caddy.env" = {
     sopsFile = ../../../../modules/secrets/caddy.env;

@@ -36,13 +36,15 @@ Public sites alert through ntfy after roughly three minutes down. Internal sites
 
 ZFS ZED sends alerts to the same ntfy topic.
 
+[Grafana](services/monitoring/) at `grafana.mur.mattysgervais.com` shows host and per-service resource usage (kept 90 days) searchable logs from every service and container (30 days, at most 10 GB), and fail2ban's bans. The [Security dashboard](services/monitoring/dashboards/security.json) shows on a world map where rejected requests and bans come from: [Vector](services/monitoring/visitors.nix) adds the country and network to Caddy's access log and fail2ban's bans, using local databases. Metrics go to VictoriaMetrics and the systemd journal to VictoriaLogs; the dashboard is [`shuttle.json`](services/monitoring/dashboards/shuttle.json). Log in with Keycloak (`admins` group only); if Keycloak is down, use `admin` with the password from `sops decrypt modules/secrets/grafana.env`. The history isn't backed up.
+
 [AdGuard Home](services/adguardhome/) is declarative too (`mutableSettings = false`). Its web UI login hash comes from sops, and UI settings changes are lost on restart. It is the LAN resolver, with rate limiting disabled; a previous per-subnet limit made the LAN share 20 queries per second.
 
 ## Security and updates
 
 The firewall is enabled, with ports opened by each service. LAN traffic is accepted and the WireGuard interface is trusted.
 
-fail2ban protects SSH and watches Caddy's JSON access log at `/var/log/caddy/access.log` for repeated 401/403/404 responses. Cloudflare edges, LAN and WireGuard ranges are exempt from bans; for proxied requests, Caddy's TCP peer is the Cloudflare edge.
+fail2ban protects SSH and watches Caddy's JSON access log at `/var/log/caddy/access.log` for repeated 401/403/404 responses. Sites served only through Cloudflare are stricter: 3 refused direct requests are enough. Caddy takes the visitor's address from Cloudflare's header, trusted from Cloudflare's ranges only, and passes just that one on to the apps. Cloudflare edges, LAN and WireGuard ranges are exempt from bans; for proxied requests, Caddy's TCP peer is the Cloudflare edge.
 
 Container images are pinned by digest in [`images.json`](images.json). Run `nix run .#update` from the repository root to update flake inputs and image digests, or add `-- --images` for images alone. Review the diff before rebuilding manually.
 
@@ -56,7 +58,7 @@ Schedules use the server's local time.
 
 - **Nightly backup, 03:30:** restic sends encrypted backups to Backblaze B2. Preparation snapshots live SQLite databases with `.backup`, dumps PostgreSQL and MySQL, and copies game-server worlds. Results go to Home Assistant: a sensor on success and a phone notification on failure.
 - **Retention, Sunday 05:00:** retain 7 daily, 4 weekly and 6 monthly snapshots, then check the repository.
-- **Exclusions:** declarative configuration and regenerable data, including AdGuard settings, Kuma monitors, the Nix cache, thumbnails, transcodes and logs. Individual services declare their paths and exclusions.
+- **Exclusions:** declarative configuration and regenerable data, including AdGuard settings, Kuma monitors, metrics and logs history, the Nix cache, thumbnails, transcodes and logs. Individual services declare their paths and exclusions.
 - **Restore:** `restic-restore-offsite` restores the latest snapshot by default, handles service stop/start and restores ownership by user name. Follow the [restore runbook](services/backup/RESTORE.md).
 - **Recovery rehearsal:** [`dr-vm.nix`](dr-vm.nix) derives a VM from the shuttle's configuration with LAN access, outgoing mail and backup jobs disabled, and Home Assistant isolated. Run it from a desktop with the personal age key; see the [recovery key guide](../../docs/secrets-and-ssh.md#disaster-recovery) and commands at the top of that file.
 

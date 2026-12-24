@@ -25,6 +25,7 @@
     ./home-assistant
     ./ddclient
     ./uptime-kuma
+    ./monitoring
     ./arr
     ./immich
     ./samba
