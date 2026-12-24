@@ -71,6 +71,17 @@ sudo restic-offsite restore latest --target /tmp/restore --include /var/lib/unif
 
 ## Last restore drill
 
+**2026-12-23**, snapshot `83ec346f` (42.8 GiB), in the DR VM, after the move to Keycloak
+(Immich photos sampled). Keycloak: 3 users, 3 groups and the 3 clients are back; a user login
+and an admin login with 2FA both worked. Immich 15,248 assets, server up; Nextcloud 7 users, up;
+Home Assistant container up. Not checked this time: Home Assistant entities, Invoice Ninja data.
+Bug found and fixed: the script didn't stop the apps before restoring (systemctl refuses the
+whole command when one unit doesn't exist, and most apps have no timer).
+Expected noise: `extension "vectors"` errors in the PostgreSQL step (Immich starts fine), and in
+the VM fail2ban (no Caddy log) and home-manager show as failed.
+
+### Earlier: 2026-11-28
+
 **2026-11-28**, snapshot `c3ad28c2` (70.8 GiB), in the DR VM: 37.2 GiB restored in
 8 min (Immich photos sampled). Verified against the live shuttle: Home Assistant
 466 entities / 10 automations / 6 Zigbee devices; Immich DB 15,102 assets, server
