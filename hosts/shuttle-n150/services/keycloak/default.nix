@@ -20,13 +20,18 @@ let
   loginTheme =
     pkgs.runCommand "keycloak-theme-liperium" { nativeBuildInputs = [ pkgs.imagemagick ]; }
       ''
-        mkdir -p $out/login
-        cp -r --no-preserve=mode ${./theme}/. $out/login
-        mkdir $out/login/resources/img
-        cp ${assets}/logo_liperium.png $out/login/resources/img/logo.png
+        # Browsers and Cloudflare keep these files for 30 days: use a path that
+        # changes with every edit.
+        version=$(basename $out | cut -c1-8)
+        res=$out/login/resources/$version
+        mkdir -p $res/img
+        cp ${./theme/theme.properties} $out/login/theme.properties
+        substituteInPlace $out/login/theme.properties --replace-fail @version@ $version
+        cp -r ${./theme/resources/css} $res/css
+        cp ${assets}/logo_liperium.png $res/img/logo.png
         # 5 MB PNG: far too heavy for a login page
         magick ${assets}/backgrounds/yosemite.png -resize '2560x>' -quality 80 \
-          $out/login/resources/img/background.webp
+          $res/img/background.webp
       '';
 in
 {

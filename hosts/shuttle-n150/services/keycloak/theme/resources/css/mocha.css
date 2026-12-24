@@ -56,6 +56,28 @@
   font-size: 0;
 }
 
+/* The master realm's name is Keycloak's own logo: don't draw it over ours. */
+#kc-header-wrapper .kc-logo-text {
+  width: auto;
+  height: auto;
+  background: none;
+}
+
+/* Small Keycloak credit in the corner (the logo is the parent theme's). */
+@media (min-width: 768px) {
+  body::after {
+    content: "";
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.25rem;
+    width: 120px;
+    height: 25px;
+    background: url("../../img/keycloak-logo-text.svg") right center / contain no-repeat;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+}
+
 .pf-v5-c-login__container {
   grid-template-columns: minmax(0, 27rem);
   justify-content: center;
