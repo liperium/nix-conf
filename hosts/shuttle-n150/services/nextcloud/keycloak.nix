@@ -10,17 +10,27 @@
 let
   nc = config.services.nextcloud;
   ncApps = pkgs."nextcloud${lib.versions.major nc.package.version}Packages".apps;
+
+  # id.mattysgervais.com resolves to this machine, and Nextcloud refuses to
+  # contact local addresses. Allow it for this app's requests only (it contacts
+  # just the admin-configured provider), not with allow_local_remote_servers,
+  # which would let every user point Nextcloud at the LAN.
+  user_oidc = pkgs.runCommand "nextcloud-app-user_oidc-local" { } ''
+    cp -r ${ncApps.user_oidc} $out
+    chmod -R u+w $out
+    substituteInPlace $out/lib/Helper/HttpClientHelper.php \
+      --replace-fail 'newClient()->get($url, $options)' \
+        "newClient()->get(\$url, ['nextcloud' => ['allow_local_address' => true]] + \$options)" \
+      --replace-fail 'newClient()->post($url, $options)' \
+        "newClient()->post(\$url, ['nextcloud' => ['allow_local_address' => true]] + \$options)"
+    rm -f $out/appinfo/signature.json # no longer matches the patched file
+  '';
 in
 {
   services.nextcloud = {
-    extraApps.user_oidc = ncApps.user_oidc;
-    settings = {
-      # Existing accounts only, and leave their name/email/quota alone.
-      user_oidc.auto_provision = false;
-      # id.mattysgervais.com resolves to this machine; Nextcloud refuses to
-      # contact local addresses otherwise (user_oidc has no setting of its own).
-      allow_local_remote_servers = true;
-    };
+    extraApps = { inherit user_oidc; };
+    # Existing accounts only, and leave their name/email/quota alone.
+    settings.user_oidc.auto_provision = false;
   };
 
   # Same value as in the Keycloak client.
