@@ -29,6 +29,7 @@ let
         lib.concatStringsSep "\n" (
           lib.optional site.cloudflareOnly "import cloudflare_security"
           ++ lib.optional site.auth "import authelia"
+          ++ lib.optional (site.ssoGroups != [ ]) "import sso ${lib.concatStringsSep "," site.ssoGroups}"
           ++ lib.optional (site.upstream != null) "reverse_proxy ${site.upstream}"
           ++ lib.optional (site.extraConfig != "") site.extraConfig
           ++ lib.optional site.dnsChallenge ''
@@ -74,6 +75,29 @@ in
         forward_auth @needs_auth 127.0.0.1:9091 {
           uri /api/authz/forward-auth
           copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
+        }
+      }
+
+      # Keycloak login through oauth2-proxy. Argument: allowed groups (a,b).
+      (sso) {
+        handle /oauth2/* {
+          reverse_proxy 127.0.0.1:4180
+        }
+        @needs_sso {
+          not remote_ip ${net.lanSubnet}
+          not path /oauth2/*
+        }
+        forward_auth @needs_sso 127.0.0.1:4180 {
+          uri /oauth2/auth?allowed_groups={args[0]}
+
+          @login status 401
+          handle_response @login {
+            redir * /oauth2/start?rd={http.request.uri_escaped}
+          }
+          @wrong_group status 403
+          handle_response @wrong_group {
+            respond "Your account doesn't have access to this site." 403
+          }
         }
       }
 

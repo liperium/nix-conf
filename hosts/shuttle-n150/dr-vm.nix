@@ -115,6 +115,7 @@ in
     group = "caddy";
   }; # owns caddy.env secret
   users.groups.caddy = { };
+  services.oauth2-proxy.enable = off; # needs Keycloak through Caddy
   services.samba.enable = off;
   services.samba-wsdd.enable = off;
   services.atticd.enable = off;

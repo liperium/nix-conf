@@ -36,7 +36,11 @@ in
     bentopdf = {
       host = "pdf.mattysgervais.com";
       exposure = "public";
-      auth = true;
+      ssoGroups = [
+        "admins"
+        "family"
+        "friends"
+      ];
       extraConfig = staticSite;
       homer = {
         enable = true;

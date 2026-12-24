@@ -20,7 +20,7 @@ Shared network values (server IP, LAN and WireGuard subnets, Cloudflare ranges) 
 
 ## Network exposure
 
-- **Public sites** use Cloudflare by default. Caddy accepts Cloudflare edge ranges plus the LAN and obtains certificates with the Cloudflare DNS challenge. `auth = true` adds Authelia for clients outside the LAN.
+- **Public sites** use Cloudflare by default. Caddy accepts Cloudflare edge ranges plus the LAN and obtains certificates with the Cloudflare DNS challenge. `auth = true` adds Authelia for clients outside the LAN; `ssoGroups` uses Keycloak instead (through oauth2-proxy) and only lets those groups in.
 - **Nextcloud and Home Assistant** accept direct traffic: their declarations disable the Cloudflare-only check and DNS challenge. This supports Nextcloud uploads and the Home Assistant mobile app without Cloudflare proxying.
 - **Internal sites** (`*.mur.mattysgervais.com`) are restricted to `shuttle.network.internalRanges`: LAN, WireGuard and local service networks. Caddy generates the IP check automatically. A catch-all answers undeclared internal hosts with a 404.
 - **Local DNS** in AdGuard Home rewrites `*.mattysgervais.com` to the shuttle, keeping LAN traffic local. WireGuard (`10.100.0.0/24`) provides remote access to internal sites.

@@ -14,7 +14,11 @@
   shuttle.sites.mtg-scraper = {
     host = "mtg.mattysgervais.com";
     exposure = "public";
-    auth = true;
+    ssoGroups = [
+      "admins"
+      "family"
+      "friends"
+    ];
     upstream = "127.0.0.1:${toString config.services.mtg-scraper.port}";
     homer = {
       enable = true;

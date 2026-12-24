@@ -6,7 +6,7 @@
 
   imports = [ inputs.mtg-deck-tool.nixosModules.default ];
 
-  # Caddy fronts this at mtg-deck.mattysgervais.com (Authelia-gated: the app
+  # Caddy fronts this at mtg-deck.mattysgervais.com (behind Keycloak: the app
   # has no auth of its own). No firewall port needed, it binds loopback.
   services.mtg-deck-tool = {
     enable = true;
@@ -15,11 +15,15 @@
     dataDir = "/zfs-data/apps/mtg-deck";
   };
 
-  # No auth of its own, so Authelia is load-bearing.
+  # No auth of its own, so the Keycloak login is load-bearing.
   shuttle.sites.mtg-deck-tool = {
     host = "mtg-deck.mattysgervais.com";
     exposure = "public";
-    auth = true;
+    ssoGroups = [
+      "admins"
+      "family"
+      "friends"
+    ];
     upstream = "127.0.0.1:${toString config.services.mtg-deck-tool.port}";
     monitor.name = "MTG Deck";
   };

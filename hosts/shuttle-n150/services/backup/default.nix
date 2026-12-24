@@ -120,7 +120,7 @@ let
         install -m 640 "$f" "$dest"; echo "  $dest"
       done
 
-      step "PostgreSQL (Immich)"
+      step "PostgreSQL (Immich, Keycloak)"
       if [ -f "$dumps/postgres.sql" ]; then
         grep -oP '^CREATE DATABASE \K[^ ]+' "$dumps/postgres.sql" | grep -vxE 'postgres|template[01]' \
           | while read -r db; do
@@ -244,7 +244,7 @@ in
         if [ -f "$db" ]; then ${sqlite} "$db" ".backup '${dumps}/nextcloud-$(basename "$db")'"; fi
       done
 
-      # PostgreSQL (Immich)
+      # PostgreSQL (Immich, Keycloak)
       ${pkgs.util-linux}/bin/runuser -u postgres -- \
         ${config.services.postgresql.package}/bin/pg_dumpall > ${dumps}/postgres.sql
 

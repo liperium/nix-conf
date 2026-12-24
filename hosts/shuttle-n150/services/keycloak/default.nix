@@ -1,0 +1,75 @@
+{ config, lib, ... }:
+# Identity provider (SSO). Nix only runs the server: realms, users and clients
+# are managed in the admin console and live in PostgreSQL.
+#
+# First login: https://id.mur.mattysgervais.com/admin with the temporary admin
+# from `sudo cat /run/secrets/keycloak.env`. Create a permanent admin, then
+# delete the temporary one (the env vars are ignored once an admin exists).
+let
+  host = "id.mattysgervais.com"; # in every client's issuer URL: don't change it
+  adminHost = "id.mur.mattysgervais.com";
+  port = 8085;
+  upstream = "127.0.0.1:${toString port}";
+in
+{
+  services.keycloak = {
+    enable = true; # database: local PostgreSQL over its socket
+    settings = {
+      hostname = "https://${host}";
+      hostname-admin = "https://${adminHost}";
+      http-enabled = true; # TLS ends at Caddy
+      http-host = "127.0.0.1";
+      http-port = port;
+      proxy-headers = "xforwarded";
+      proxy-trusted-addresses = "127.0.0.1";
+      cache = "local"; # single node, no clustering ports
+    };
+  };
+  systemd.services.keycloak = {
+    environment.JAVA_OPTS_KC_HEAP = "-Xms64m -Xmx512m";
+    serviceConfig.EnvironmentFile = config.sops.secrets."keycloak.env".path;
+  };
+
+  # KC_BOOTSTRAP_ADMIN_{USERNAME,PASSWORD}. Not `initialAdminPassword`, which
+  # would end up in the world-readable Nix store.
+  sops.secrets."keycloak.env" = {
+    sopsFile = ../../../../modules/secrets/keycloak.env;
+    format = "dotenv";
+  };
+
+  # Off-site backup (see ../backup): the data is in the PostgreSQL dump, which
+  # covers every database. Stopped on restore so its database can be replaced.
+  shuttle.backup.units = [ "keycloak" ];
+
+  shuttle.sites = {
+    keycloak = {
+      inherit host upstream;
+      exposure = "public";
+      # Admin console and the admins' realm (master): LAN/WireGuard only. The
+      # console signs in through this hostname, so master can't be blocked for all.
+      extraConfig = ''
+        @kc_admin {
+          path /admin /admin/* /realms/master /realms/master/* /metrics /metrics/* /health /health/*
+          not remote_ip ${lib.concatStringsSep " " config.shuttle.network.internalRanges}
+        }
+        respond @kc_admin "Access denied - internal" 403
+      '';
+      monitor.name = "Keycloak";
+    };
+    keycloak-admin = {
+      inherit upstream;
+      host = adminHost;
+      exposure = "internal";
+      homer = {
+        enable = true;
+        name = "Keycloak";
+        group = "Infra";
+        order = 81;
+        subtitle = "Users & SSO";
+        icon = "keycloak";
+        url = "https://${adminHost}/admin/";
+      };
+      monitor.enable = false; # same app as id.mattysgervais.com
+    };
+  };
+}

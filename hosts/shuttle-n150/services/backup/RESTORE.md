@@ -30,7 +30,7 @@ sudo restic-restore-offsite            # or: --snapshot <id>
 ```
 
 The script stops the apps, restores every path to its original location, puts
-the SQLite databases back, re-imports PostgreSQL (Immich) and MySQL (Invoice
+the SQLite databases back, re-imports PostgreSQL (Immich, Keycloak) and MySQL (Invoice
 Ninja), re-owns data directories by user name (ids can change on a reinstall),
 and starts the apps again. It ends with `systemctl --failed`.
 
@@ -49,6 +49,8 @@ sudo restic-offsite restore latest --target /tmp/restore --include /var/lib/unif
 - [ ] Nextcloud: log in, `backup` folder present (`nextcloud-occ files:scan liperium` if files are missing).
 - [ ] Invoice Ninja: log in, clients and invoices present.
 - [ ] Authelia login works for the proxied apps.
+- [ ] Keycloak: `systemctl is-active keycloak`, then `curl -s localhost:8085/realms/<realm>` answers; the admin
+      console lists the users and clients, and a user can log in (with 2FA).
 - [ ] UniFi controller sees the APs (may need a re-adopt if the IP changed).
 - [ ] AdGuard, Uptime Kuma: up. Both are declared in nix-conf and not backed up. Kuma starts
       empty: create the admin account in its web UI, then `systemctl restart uptime-kuma`

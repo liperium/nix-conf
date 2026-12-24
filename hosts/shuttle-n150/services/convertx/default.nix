@@ -20,7 +20,11 @@
   shuttle.sites.convertx = {
     host = "convertx.mattysgervais.com";
     exposure = "public";
-    auth = true;
+    ssoGroups = [
+      "admins"
+      "family"
+      "friends"
+    ];
     upstream = "127.0.0.1:3000";
     homer = {
       enable = true;
