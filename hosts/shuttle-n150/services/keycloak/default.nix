@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 # Identity provider (SSO). Nix only runs the server: realms, users and clients
 # are managed in the admin console and live in PostgreSQL.
 #
@@ -10,10 +15,25 @@ let
   adminHost = "id.mur.mattysgervais.com";
   port = 8085;
   upstream = "127.0.0.1:${toString port}";
+
+  assets = ../../../../home/assets;
+  loginTheme =
+    pkgs.runCommand "keycloak-theme-liperium" { nativeBuildInputs = [ pkgs.imagemagick ]; }
+      ''
+        mkdir -p $out/login
+        cp -r --no-preserve=mode ${./theme}/. $out/login
+        mkdir $out/login/resources/img
+        cp ${assets}/logo_liperium.png $out/login/resources/img/logo.png
+        # 5 MB PNG: far too heavy for a login page
+        magick ${assets}/backgrounds/yosemite.png -resize '2560x>' -quality 80 \
+          $out/login/resources/img/background.webp
+      '';
 in
 {
   services.keycloak = {
     enable = true; # database: local PostgreSQL over its socket
+    # Picked per realm in the console: Realm settings > Themes > Login theme.
+    themes.liperium = loginTheme;
     settings = {
       hostname = "https://${host}";
       hostname-admin = "https://${adminHost}";
