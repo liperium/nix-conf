@@ -5,6 +5,8 @@
   ...
 }:
 {
+  imports = [ ./keycloak.nix ];
+
   # Off-site backup (see ../backup; its top-level *.db SQLite files are dumped there).
   shuttle.backup = {
     paths = [
