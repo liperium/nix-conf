@@ -36,8 +36,8 @@ let
         };
 
         ssoGroups = mkOption {
-          type = types.listOf types.str;
-          default = [ ];
+          type = types.nullOr (types.listOf types.str);
+          default = null;
           example = [
             "admins"
             "family"
@@ -45,6 +45,7 @@ let
           description = ''
             Put the site behind Keycloak (through oauth2-proxy) for non-LAN
             clients; only members of these groups of the `home` realm get in.
+            null: no login.
           '';
         };
 
@@ -243,6 +244,11 @@ in
           lib.attrValues config.shuttle.sites
         );
         message = "shuttle.sites: homer.proxy.paths needs an upstream (set homer.proxy.upstream).";
+      }
+      {
+        # oauth2-proxy lets every user in when it is given no group.
+        assertion = lib.all (s: s.ssoGroups != [ ]) (lib.attrValues config.shuttle.sites);
+        message = "shuttle.sites: ssoGroups can't be empty; name a group, or use null for no login.";
       }
       {
         assertion = dupes hosts == [ ];

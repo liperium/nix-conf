@@ -28,7 +28,7 @@ let
       else
         lib.concatStringsSep "\n" (
           lib.optional site.cloudflareOnly "import cloudflare_security"
-          ++ lib.optional (site.ssoGroups != [ ]) "import sso ${lib.concatStringsSep "," site.ssoGroups}"
+          ++ lib.optional (site.ssoGroups != null) "import sso ${lib.concatStringsSep "," site.ssoGroups}"
           ++ lib.optional (site.upstream != null) "reverse_proxy ${site.upstream}"
           ++ lib.optional (site.extraConfig != "") site.extraConfig
           ++ lib.optional site.dnsChallenge ''
@@ -65,7 +65,7 @@ in
       }
 
       (cloudflare_security) {
-        @disallowed not remote_ip ${net.lanSubnet} ${lib.concatStringsSep " " net.cloudflareRanges}
+        @disallowed not remote_ip ${net.lanSubnet} ${net.wgSubnet} ${lib.concatStringsSep " " net.cloudflareRanges}
         respond @disallowed "Access denied - not using cloudflare proxy" 403
       }
 
