@@ -14,7 +14,7 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Only used by battleship's impermanence-test boot entry.
+    # Only used by battleship (hosts/battleship/impermanence.nix).
     impermanence = {
       url = "github:nix-community/impermanence";
       inputs.nixpkgs.follows = "nixpkgs";

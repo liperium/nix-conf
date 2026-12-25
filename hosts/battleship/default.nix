@@ -3,7 +3,7 @@
   imports = [
     ./hardware-configuration.nix
     ./modules.nix
-    ./impermanence-test.nix
+    ./impermanence.nix
     inputs.vscode-server.nixosModules.default
   ];
 
