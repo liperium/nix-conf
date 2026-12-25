@@ -27,6 +27,7 @@
     # Native idle (respects Wayland/ScreenSaver idle inhibitors, not MPRIS): dim 3 min,
     # lock 5 min, screens off 5.5 min, suspend 15 min unless audio is playing.
     # Noctalia also locks on logind PrepareForSleep (lockscreen.lock_before_suspend, default on).
+    # All of it is held off while a Claude session is working (claude-idle.nix).
     settings.idle = {
       # frigate adds a backlight "dim" behavior (hosts/frigate/default.nix).
       behavior_order = [

@@ -5,6 +5,7 @@
     ./niri-conf.nix
     ../dolphin.nix
     ../noctalia.nix
+    ../claude-idle.nix
   ];
 
   home.packages = with pkgs; [
