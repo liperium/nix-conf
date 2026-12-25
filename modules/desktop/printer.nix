@@ -20,16 +20,39 @@
     "lp"
   ];
 
-  # Individual Printer config
+  # Individual Printer config. Not hardware.printers.ensurePrinters: that runs lpadmin in the
+  # cups unit's postStart, so CUPS itself fails to start whenever the printer is off.
+  # Here the printer is added once it is reachable (driverless setup has to query it); CUPS
+  # keeps the queue after that.
   systemd.services.ensure-printers = {
-    after = [ "network-online.target" ];
+    description = "Add the ET3958 printer to CUPS";
+    after = [
+      "network-online.target"
+      "cups.socket"
+      "cups.service"
+    ];
     wants = [ "network-online.target" ];
-    serviceConfig = {
-      # Off the home LAN, skip instead of failing activation; CUPS keeps the queue once added
-      ExecCondition = "${pkgs.netcat}/bin/nc -z -w3 192.168.1.73 631";
-      Restart = "on-failure";
-      RestartSec = "10s";
-    };
+    wantedBy = [ "multi-user.target" ];
+    path = [
+      config.services.printing.package
+      pkgs.netcat
+    ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      uri=ipp://192.168.1.73:631/ipp/print
+      if [[ "$(lpstat -v ET3958 2>/dev/null)" == *"$uri" ]]; then
+        echo "ET3958 is already set up"
+      elif ! nc -z -w3 192.168.1.73 631; then
+        echo "ET3958 is unreachable (off, or not on the home LAN), will retry"
+      else
+        lpadmin -p ET3958 -E -L Office -m everywhere -v "$uri"
+        lpadmin -d ET3958
+      fi
+    '';
+  };
+  systemd.timers.ensure-printers = {
+    wantedBy = [ "timers.target" ];
+    timerConfig.OnCalendar = "*:0/10";
   };
   services.printing = {
     enable = true;
@@ -40,18 +63,6 @@
     enable = true;
     nssmdns4 = true;
     openFirewall = true;
-  };
-
-  hardware.printers = {
-    ensureDefaultPrinter = "ET3958";
-    ensurePrinters = [
-      {
-        name = "ET3958";
-        location = "Office";
-        deviceUri = "ipp://192.168.1.73:631/ipp/print";
-        model = "everywhere"; # driverless IPP Everywhere, no PPD needed
-      }
-    ];
   };
 
 }
