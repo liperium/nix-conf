@@ -22,6 +22,11 @@
     # unstable.jan
     # unstable.ollama-rocm
   ];
+  # CPU wattage in MangoHud: the sensor is root-only by default (PLATYPUS side channel).
+  services.udev.extraRules = ''
+    SUBSYSTEM=="powercap", KERNEL=="intel-rapl:0", RUN+="${pkgs.coreutils}/bin/chgrp wheel /sys%p/energy_uj", RUN+="${pkgs.coreutils}/bin/chmod 440 /sys%p/energy_uj"
+  '';
+
   #virtualisation.waydroid.enable = true;
   #virtualisation.waydroid.package = pkgs.waydroid-nftables;
 
