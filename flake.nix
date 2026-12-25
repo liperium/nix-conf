@@ -14,6 +14,12 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Only used by battleship's impermanence-test boot entry.
+    impermanence = {
+      url = "github:nix-community/impermanence";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
     # Desktop/Customizations
     catppuccin.url = "github:catppuccin/nix";
     # Declarative Flatpak apps (services.flatpak.packages); has no inputs of its own.
