@@ -133,6 +133,8 @@ in
     output "DP-1" {
         mode "2560x1440@239.970"
         scale 1.25
+        // Off on the desktop; the steam_app window rule turns it on
+        variable-refresh-rate on-demand=true
     }
 
     output "DP-2" {
@@ -159,6 +161,14 @@ in
     window-rule {
         geometry-corner-radius 8
         clip-to-geometry true
+    }
+
+    // Proton games: refresh the monitor when a frame is ready.
+    // Native Wayland Proton (PROTON_ENABLE_WAYLAND=1) uses the .exe name as app-id.
+    window-rule {
+        match app-id="^steam_app_"
+        match app-id=r#"\.exe$"#
+        variable-refresh-rate true
     }
 
     prefer-no-csd
