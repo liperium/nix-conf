@@ -4,6 +4,7 @@
     ./hardware-configuration.nix
     ./modules.nix
     ./impermanence.nix
+    ./gpu.nix
     inputs.vscode-server.nixosModules.default
   ];
 
