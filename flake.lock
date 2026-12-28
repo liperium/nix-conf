@@ -249,6 +249,26 @@
         "url": "ssh://git@proj.mapgears.com/diffusion/KHRONOSGO/khoronos-go.git"
       }
     },
+    "liperium-workstation": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798486511,
+        "narHash": "sha256-vKJpAaVyCoHA6BB95D+2YUUvCn4fNox0xvgt9Lpe7Y8=",
+        "ref": "refs/heads/main",
+        "rev": "550f725b0c2338cc994ae43fbc98f24ddc04c27c",
+        "revCount": 106,
+        "type": "git",
+        "url": "ssh://git@github.com/liperium/liperium-workstation.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/liperium/liperium-workstation.git"
+      }
+    },
     "ml-production-website": {
       "inputs": {
         "flake-utils": "flake-utils_2",
@@ -509,6 +529,7 @@
         "home-manager": "home-manager",
         "impermanence": "impermanence",
         "khronos-go": "khronos-go",
+        "liperium-workstation": "liperium-workstation",
         "ml-production-website": "ml-production-website",
         "mtg-card-scraper": "mtg-card-scraper",
         "mtg-deck-tool": "mtg-deck-tool",

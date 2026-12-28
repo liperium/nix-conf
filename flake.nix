@@ -67,6 +67,11 @@
       url = "git+ssh://git@proj.mapgears.com/diffusion/KHRONOSGO/khoronos-go.git";
       flake = false;
     };
+    # Local page for my tasks, diffs and checks (private).
+    liperium-workstation = {
+      url = "git+ssh://git@github.com/liperium/liperium-workstation.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
   nixConfig = {
     extra-substituters = [

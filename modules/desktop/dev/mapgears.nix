@@ -28,7 +28,24 @@ let
   };
 in
 {
-  imports = [ inputs.nix-flatpak.nixosModules.nix-flatpak ];
+  imports = [
+    inputs.nix-flatpak.nixosModules.nix-flatpak
+    inputs.liperium-workstation.nixosModules.default
+  ];
+
+  # http://localhost:7717. "Workstation" in the menu starts it, nothing does at login.
+  services.liperium-workstation.enable = true;
+  # My own Claude sessions can ask it about their change, and start its checks.
+  home-manager.users.liperium =
+    { config, lib, ... }:
+    {
+      home.activation.addWorkstationMcp = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        if ! ${pkgs.jq}/bin/jq -e '.mcpServers.workstation' "$HOME/.claude.json" >/dev/null 2>&1; then
+          $DRY_RUN_CMD ${config.home.path}/bin/claude mcp add --transport http --scope user workstation http://localhost:7717/mcp || true
+        fi
+      '';
+    };
+
   services.flatpak = {
     enable = true;
     packages = [ "com.slack.Slack" ];
