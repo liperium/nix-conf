@@ -19,6 +19,24 @@ let
     "--icons='Many icons'"
     "--transient=Yes"
   ];
+
+  # `nhi` = nh with iets (https://github.com/numtide/iets), a Rust Nix client that evaluates these
+  # hosts ~5x faster. It is young, so it only stands in for `nix` here; what it can't do it hands
+  # to the real Nix, and plain `nh` never touches it. Update: version + hash from the GitHub release.
+  nhi =
+    let
+      version = "0.5.1";
+      iets = pkgs.fetchurl {
+        url = "https://github.com/numtide/iets/releases/download/v${version}/iets-${version}-x86_64-linux";
+        hash = "sha256-f/MX2xKYerRz9I/5vSpd/04HAKAzjzOJ4AgrPFCER9c=";
+      };
+      # iets acts as the command it is called as
+      ietsAsNix = pkgs.runCommand "iets-as-nix-${version}" { } "install -Dm755 ${iets} $out/bin/nix";
+    in
+    pkgs.writeShellScriptBin "nhi" ''
+      export PATH=${ietsAsNix}/bin:$PATH
+      exec ${lib.getExe pkgs.nh} "$@"
+    '';
 in
 {
   nix.settings.experimental-features = [
@@ -53,6 +71,17 @@ in
   nix.optimise.automatic = true;
   nix.settings.download-buffer-size = 524288000;
   nix.settings.accept-flake-config = true;
+  # Here rather than in flake.nix's nixConfig, which iets (`nhi`) ignores.
+  nix.settings.extra-substituters = [
+    "https://noctalia.cachix.org"
+    "https://nix-community.cachix.org"
+    "https://claude-code.cachix.org"
+  ];
+  nix.settings.extra-trusted-public-keys = [
+    "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+    "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+    "claude-code.cachix.org-1:YeXf2aNu7UTX8Vwrze0za1WEDS+4DuI2kVeWEE4fsRk="
+  ];
 
   # Read-only fine-grained GitHub token (Contents: read on the private flake inputs only), so
   # `github:liperium/...` inputs fetch without any SSH key. One line: `access-tokens = github.com=...`.
@@ -125,6 +154,7 @@ in
 
     # Utils
     nh # Better nixos manager
+    nhi # nh with the faster iets evaluator
     btop
     #ranger
     yazi # more features, preview, etc
