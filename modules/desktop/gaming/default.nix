@@ -19,7 +19,32 @@ in
   programs.gamemode.enable = true;
   programs.gamescope.enable = true;
 
+  # GameMode for every Steam game, without launch options. Preloading it into Steam itself
+  # would keep it on whenever Steam is open; `reaper` wraps each game and exits with it.
+  systemd.user.services.gamemode-steam = {
+    description = "Turn on GameMode while a Steam game runs";
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    path = [
+      pkgs.procps
+      config.programs.gamemode.package
+    ];
+    script = ''
+      declare -A seen
+      while sleep 5; do
+        # Anchored, or any shell or editor mentioning this text would match too
+        for pid in $(pgrep -f '^[^ ]*reaper SteamLaunch AppId='); do
+          # -r toggles, so ask only once per game
+          [[ -v seen[$pid] ]] && continue
+          gamemoded -r"$pid" && seen[$pid]=1
+        done
+      done
+    '';
+  };
+
   users.users.liperium = {
+    # Lets GameMode change the CPU governor (its polkit rule checks this group)
+    extraGroups = [ "gamemode" ];
     packages = with pkgs; [
       # Tools
       mangohud
@@ -46,8 +71,11 @@ in
   };
   nixpkgs.config.packageOverrides = pkgs: {
     steam = pkgs.steam.override {
+      # MangoHud on every Vulkan/Proton game. Opt out per game: DISABLE_MANGOHUD=1 %command%
+      extraEnv.MANGOHUD = true;
       extraPkgs =
         pkgs: with pkgs; [
+          mangohud
           libxcursor
           libxi
           libxinerama
