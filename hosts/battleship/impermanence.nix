@@ -9,15 +9,20 @@
 #   Boot trouble?                         The "classic" entry has @ as `/`, like before.
 #
 # The login password comes from /persist/etc/impermanence/liperium.hash; `passwd` does not last.
+# Before the first switch, run these from the original (classic) root:
+#   sudo install -d -m 700 /etc/impermanence
+#   sudo sh -c 'umask 077; getent shadow liperium | cut -d: -f2 > /etc/impermanence/liperium.hash'
 {
   config,
   lib,
   inputs,
   options,
+  pkgs,
   ...
 }:
 let
   persist = "/persist";
+  passwordFile = "/etc/impermanence/liperium.hash";
   device = "/dev/disk/by-uuid/242c9ef7-3130-476a-9226-f1c5629e6f2a";
   bindFromPersist = path: {
     device = "${persist}${path}";
@@ -129,7 +134,21 @@ in
       ) options.services.openssh.hostKeys.default;
       sops.age.sshKeyPaths = lib.mkForce [ "${persist}/etc/ssh/ssh_host_ed25519_key" ];
 
-      users.users.liperium.hashedPasswordFile = "${persist}/etc/impermanence/liperium.hash";
+      # On the first switch the persistent subvolume is still mounted at /.
+      system.preSwitchChecks.battleshipPassword = ''
+        file=${passwordFile}
+        if ${pkgs.util-linux}/bin/mountpoint -q ${persist}; then
+          file=${persist}${passwordFile}
+        fi
+        if [[ ! -f "$file" ]] || ! ${pkgs.gawk}/bin/awk '
+          NR != 1 || !/^\$[a-zA-Z0-9]+\$[^:[:space:]]+\$[./a-zA-Z0-9]+$/ { bad = 1 }
+          END { exit (bad || NR != 1) }
+        ' "$file"; then
+          echo "Missing or malformed password hash in $file. See hosts/battleship/impermanence.nix." >&2
+          exit 1
+        fi
+      '';
+      users.users.liperium.hashedPasswordFile = "${persist}${passwordFile}";
     })
   ];
 }

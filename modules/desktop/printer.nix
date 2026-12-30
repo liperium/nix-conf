@@ -42,12 +42,14 @@
       # mDNS name: its address changes (DHCP).
       host=EPSON1036A0.local
       uri=ipp://$host:631/ipp/print
-      if [[ "$(lpstat -v ET3958 2>/dev/null)" == *"$uri" ]]; then
-        echo "ET3958 is already set up"
-      elif ! nc -z -w3 "$host" 631; then
-        echo "ET3958 is unreachable (off, or not on the home LAN), will retry"
-      else
+      if [[ "$(lpstat -v ET3958 2>/dev/null)" != *"$uri" ]]; then
+        if ! nc -z -w3 "$host" 631; then
+          echo "ET3958 is unreachable (off, or not on the home LAN), will retry"
+          exit 0
+        fi
         lpadmin -p ET3958 -E -L Office -m everywhere -v "$uri"
+      fi
+      if [[ "$(LC_ALL=C lpstat -d)" != "system default destination: ET3958" ]]; then
         lpadmin -d ET3958
       fi
     '';

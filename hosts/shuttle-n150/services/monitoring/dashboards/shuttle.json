@@ -2228,7 +2228,7 @@
             "type": "victoriametrics-logs-datasource",
             "uid": "logs"
           },
-          "expr": "_SYSTEMD_UNIT:fail2ban.service | extract_regexp `\\[(?P<jail>[^\\]]+)\\] (?:Restore )?(?P<action>Ban|Unban) (?P<ip>\\S+)` from _msg | filter action:* | filter action:=Ban | stats count() n",
+          "expr": "feed:ban action:=Ban | stats count() n",
           "queryType": "stats",
           "editorMode": "code"
         }
@@ -2296,7 +2296,7 @@
             "type": "victoriametrics-logs-datasource",
             "uid": "logs"
           },
-          "expr": "_SYSTEMD_UNIT:fail2ban.service | extract_regexp `\\[(?P<jail>[^\\]]+)\\] (?:Restore )?(?P<action>Ban|Unban) (?P<ip>\\S+)` from _msg | filter action:* | filter action:=Ban | stats count() n",
+          "expr": "feed:ban action:=Ban | stats count() n",
           "queryType": "statsRange",
           "editorMode": "code",
           "legendFormat": "Bans"

@@ -1,8 +1,7 @@
 # Gives the machine an empty `/` at every boot, on btrfs, keeping the previous ones.
 #
-# In the initrd, before `/` is mounted: @root is moved to @old_roots/<date>, a new empty @root is
-# created, and old roots past their age are deleted. Nothing else on the filesystem is touched.
-# If a step fails, the boot goes on with whatever @root is there.
+# Before mounting /, exchange @root with an empty subvolume at @old_roots/<date>.
+# If creation or exchange fails, the existing @root stays in place.
 {
   config,
   lib,
@@ -85,9 +84,12 @@ in
             sleep 1
             name=$(date +%Y-%m-%d_%H-%M-%S)
           done
-          mv -T "$top/@root" "$top/@old_roots/$name"
+          replacement="$top/@old_roots/$name"
+          btrfs subvolume create "$replacement"
+          mv --exchange --no-copy -T "$replacement" "$top/@root"
+        else
+          btrfs subvolume create "$top/@root"
         fi
-        btrfs subvolume create "$top/@root"
 
         # Oldest first, by name. Anything not named like a date is left alone.
         d='[0-9][0-9]'
