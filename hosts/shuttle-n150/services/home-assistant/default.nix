@@ -65,6 +65,21 @@
   };
   services.matter-server.enable = true; # Matter wattage plugs
 
+  # Wrong passwords and 2FA codes.
+  services.fail2ban.jails.home-assistant = {
+    filter.Definition = {
+      journalmatch = "_SYSTEMD_UNIT=docker-homeassistant.service";
+      # Only the login form: apps and Google Home retry expired tokens on their own.
+      failregex = ''^\s*\S+ docker-homeassistant-start\[\d+\]: \S+ \S+ WARNING \(MainThread\) \[homeassistant\.components\.http\.ban\] Login attempt or request with invalid authentication from \S+ \(<ADDR>\)\. Requested URL: '/auth/login_flow'';
+    };
+    settings = {
+      port = "http,https";
+      maxretry = 10; # room for a family member's typos
+      findtime = "30m";
+      "bantime.maxtime" = "24h";
+    };
+  };
+
   shuttle.sites.home-assistant = {
     host = "hass.mattysgervais.com";
     exposure = "public";

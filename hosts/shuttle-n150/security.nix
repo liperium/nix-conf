@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   # Edit in ../network.nix when the LAN changes; every rule below picks it up.
   inherit (config.shuttle.network) lanSubnet wgSubnet cloudflareRanges;
@@ -7,6 +12,14 @@ let
   notDirect = map (s: s.host) (
     lib.filter (s: s.cloudflareOnly) (lib.attrValues config.shuttle.sites)
   );
+
+  # Home's own public address: our devices that skip the local DNS, and Uptime
+  # Kuma, come back in through Cloudflare with it. It changes, so ask a public
+  # resolver for a name ddclient keeps pointed at it (Nextcloud isn't proxied).
+  isHome = pkgs.writeShellScript "fail2ban-is-home" ''
+    ${lib.getExe' pkgs.dig "dig"} +short +time=2 +tries=2 @1.1.1.1 A ${config.shuttle.sites.nextcloud.host} \
+      | ${lib.getExe pkgs.gnugrep} -qxF -- "$1"
+  '';
 in
 {
   # Security
@@ -52,6 +65,10 @@ in
   '';
 
   services.fail2ban.jails = {
+    DEFAULT.settings = {
+      ignorecommand = "${isHome} <ip>";
+      ignorecache = "key=\"<ip>\", max-count=1000, max-time=10m";
+    };
     caddy-status = {
       settings = {
         enabled = true;
@@ -84,4 +101,9 @@ in
   ]
   # Never ban Cloudflare edges: that would cut off everyone using that edge.
   ++ cloudflareRanges;
+
+  # The NixOS module only restarts fail2ban when jails change, not filters or actions.
+  systemd.services.fail2ban.restartTriggers = lib.mapAttrsToList (_: f: f.source) (
+    lib.filterAttrs (n: _: lib.hasPrefix "fail2ban/" n) config.environment.etc
+  );
 }

@@ -89,6 +89,22 @@
       "OC\\Preview\\HEIC"
     ];
   };
+  # Wrong passwords on the login page. Failed app passwords (sync clients) aren't
+  # logged as such; caddy-status counts their 401s.
+  services.fail2ban.jails.nextcloud = {
+    filter.Definition = {
+      journalmatch = "_SYSTEMD_UNIT=phpfpm-nextcloud.service";
+      # remoteAddr is written by Nextcloud, before anything a visitor can choose.
+      failregex = ''^\s*\S+ Nextcloud\[\d+\]: \{"reqId":"[^"]*","level":\d,"time":"[^"]*","remoteAddr":"<ADDR>",.*"message":"Login failed: '';
+    };
+    settings = {
+      port = "http,https";
+      maxretry = 10; # room for a family member's typos
+      findtime = "30m";
+      "bantime.maxtime" = "24h";
+    };
+  };
+
   shuttle.sites.nextcloud = {
     host = "nextcloud.mattysgervais.com";
     exposure = "public";

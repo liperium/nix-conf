@@ -66,6 +66,21 @@ in
   # covers every database. Stopped on restore so its database can be replaced.
   shuttle.backup.units = [ "keycloak" ];
 
+  # Wrong passwords and unknown users.
+  services.fail2ban.jails.keycloak = {
+    filter.Definition = {
+      journalmatch = "_SYSTEMD_UNIT=keycloak.service";
+      # Not every LOGIN_ERROR: expired pages and lost cookies are logged as one too.
+      failregex = ''^\s*\S+ keycloak-start\[\d+\]: \S+ \S+ WARN +\[org\.keycloak\.events\] \([^)]*\) type="LOGIN_ERROR", realmId="[^"]*", realmName="[^"]*", clientId="[^"]*", userId="[^"]*",(?: sessionId="[^"]*",)? ipAddress="<ADDR>", error="(?:invalid_user_credentials|user_not_found|user_disabled|user_temporarily_disabled)"'';
+    };
+    settings = {
+      port = "http,https";
+      maxretry = 10; # room for a family member's typos
+      findtime = "30m";
+      "bantime.maxtime" = "24h";
+    };
+  };
+
   shuttle.sites = {
     keycloak = {
       inherit host upstream;

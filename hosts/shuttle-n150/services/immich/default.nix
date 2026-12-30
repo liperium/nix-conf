@@ -88,6 +88,20 @@
     "caddy.service"
   ];
 
+  # Wrong passwords.
+  services.fail2ban.jails.immich = {
+    filter.Definition = {
+      journalmatch = "_SYSTEMD_UNIT=immich-server.service";
+      failregex = ''^\s*\S+ immich\[\d+\]: \[Nest\] .* WARN \[Api:AuthService[^\]]*\] Failed login attempt for user .* from ip address <ADDR>$'';
+    };
+    settings = {
+      port = "http,https";
+      maxretry = 10; # room for a family member's typos
+      findtime = "30m";
+      "bantime.maxtime" = "24h";
+    };
+  };
+
   shuttle.sites.immich = {
     host = "immich.mattysgervais.com";
     exposure = "public";

@@ -1,4 +1,9 @@
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   # Off-site backup (see ../backup).
   shuttle.backup = {
@@ -29,6 +34,23 @@
       intel-compute-runtime
       vpl-gpu-rt
     ];
+  };
+
+  # Wrong passwords.
+  services.fail2ban.jails.jellyfin = {
+    filter.Definition = {
+      # Caddy's log, as Jellyfin's own only shows the proxy's address.
+      datepattern = ''"ts":{EPOCH}'';
+      failregex = ''^.*?"client_ip":"<ADDR>","proto":"[^"]*","method":"POST","host":"${lib.escapeRegex config.shuttle.sites.jellyfin.host}","uri":"(?i:(?:/emby|/mediabrowser)?/Users/(?:AuthenticateByName|[0-9a-f-]+/Authenticate))/?(?:\?[^"]*)?",.*"status":401,'';
+    };
+    settings = {
+      logpath = "/var/log/caddy/access.log";
+      backend = "auto";
+      port = "http,https";
+      maxretry = 10; # room for a family member's typos
+      findtime = "30m";
+      "bantime.maxtime" = "24h";
+    };
   };
 
   shuttle.sites.jellyfin = {
