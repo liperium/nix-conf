@@ -256,11 +256,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798486511,
-        "narHash": "sha256-vKJpAaVyCoHA6BB95D+2YUUvCn4fNox0xvgt9Lpe7Y8=",
+        "lastModified": 1798696251,
+        "narHash": "sha256-011/u6WFwChUnakGL3PUPi+yVgXotZGSUuHIqiUiXnQ=",
         "ref": "refs/heads/main",
-        "rev": "550f725b0c2338cc994ae43fbc98f24ddc04c27c",
-        "revCount": 106,
+        "rev": "470132539b70479e297a50a22a2f5b1d74581248",
+        "revCount": 108,
         "type": "git",
         "url": "ssh://git@github.com/liperium/liperium-workstation.git"
       },
